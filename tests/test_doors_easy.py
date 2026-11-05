@@ -154,27 +154,21 @@ def test_an_order_file_answer_never_saves_the_sample_shops_numbers():
 
 
 # --------------------------------------------------------- the model's photo reader
-def test_a_failed_reading_says_whether_trying_again_can_help():
-    from opsr.lab import photo_reader
+def test_a_failed_reading_says_whether_trying_again_can_help(tmp_path, monkeypatch):
+    from opsr.lab import muse
     png = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
                         "0000000d49444154789c626001000000ffff0300000600055bf909350000000049454e44ae426082")
-    timeout = lambda *a, **k: {"ok": False, "reason": "Claude did not answer in 150 s", "seconds": 150.0}
-    missing = lambda *a, **k: {"ok": False, "reason": "the claude command is not installed", "seconds": 0.0}
-    orig = photo_reader.read_picture
-    orig_test = photo_reader.is_test_mode
-    try:
-        photo_reader.is_test_mode = lambda mode=None: False
-        photo_reader.read_picture = timeout
-        res = intake.read_floor_image(png, "image/png", mode="live", reader="claude-sonnet")
-        assert res["muse"]["read"] is False and res["muse"]["retry"] is True
-        photo_reader.read_picture = missing
-        res = intake.read_floor_image(png, "image/png", mode="live", reader="claude-sonnet")
-        assert res["muse"]["read"] is False and res["muse"]["retry"] is False
-    finally:
-        photo_reader.read_picture = orig
-        photo_reader.is_test_mode = orig_test
+    monkeypatch.setattr(muse, "CACHE_DIR", tmp_path / "muse_cache")
+    # no Meta key: there is no reader to ask again
+    nokey = intake.read_floor_image(png, "image/png", mode="cache", reader="muse")
+    assert nokey["muse"]["read"] is False and nokey["muse"]["retry"] is False
     off = intake.read_floor_image(png, "image/png", reader="off")
     assert off["muse"]["retry"] is False
+    # a live Muse call that timed out: worth another try
+    monkeypatch.setattr(intake, "_muse_call", lambda *a, **k: (
+        muse.MuseReply(mode="live", error="TimeoutError: timed out"), None))
+    res = intake.read_floor_image(png, "image/png", mode="live", reader="muse")
+    assert res["muse"]["read"] is False and res["muse"]["retry"] is True
 
 
 # ------------------------------------------------------------- the order file
@@ -752,7 +746,7 @@ def test_a_server_sentence_is_shown_without_a_field_path_or_a_status_code():
 
 # ------------------------------------------------------------------ the photo door
 PHOTO_SETUP = """
-  routes['/api/v4/muse/budget'] = async () => ({ status: 200, body: { photo_reader: 'claude-sonnet', photo_reader_label: 'Claude Sonnet' } });
+  routes['/api/v4/muse/budget'] = async () => ({ status: 200, body: { photo_reader: 'muse', photo_reader_label: "Meta's Muse" } });
   const okBody = { config: { layout: { n_aisles: 10, bays_per_side: 16, depot: 'left' } }, fields: [],
     muse: { read: true, message: 'Read.' }, understood: [] };
   const mkPick = (host) => host.querySelector('input');
@@ -786,10 +780,10 @@ def test_a_failed_reading_can_be_read_again_and_the_same_file_can_be_picked_agai
     assert "Read the picture again" in out["down"]["buttons"]
 
 
-def test_a_reading_that_timed_out_offers_a_retry_but_a_missing_reader_does_not():
+def test_a_reading_that_timed_out_offers_a_retry_but_a_studio_with_no_key_does_not():
     out = _node(PHOTO_SETUP + """
       const bad = (retry) => ({ status: 200, body: { config: { layout: { n_aisles: 10 } }, fields: [],
-        muse: { read: false, retry, message: 'Claude could not read the picture this time (Claude did not answer in 150 s). We started you from a standard floor: change it below to match yours.' } } });
+        muse: { read: false, retry, message: 'The picture could not be read this time. We started you from a standard floor: change it below to match yours.' } } });
       routes['/api/v4/intake/floor-image'] = async () => bad(true);
       const host = mountDoor('photo', mkctx());
       await settle();
@@ -797,10 +791,10 @@ def test_a_reading_that_timed_out_offers_a_retry_but_a_missing_reader_does_not()
       const timedOut = buttonsOf(host.querySelector('.door-out'));
       routes['/api/v4/intake/floor-image'] = async () => bad(false);
       await choose(mkPick(host), 'plan.png');
-      const missing = buttonsOf(host.querySelector('.door-out'));
-      console.log(JSON.stringify({ timedOut, missing }));""")
+      const noKey = buttonsOf(host.querySelector('.door-out'));
+      console.log(JSON.stringify({ timedOut, noKey }));""")
     assert "Read the picture again" in out["timedOut"]
-    assert "Read the picture again" not in out["missing"]
+    assert "Read the picture again" not in out["noKey"]
 
 
 def test_an_unreadable_file_and_a_huge_one_say_what_to_do():

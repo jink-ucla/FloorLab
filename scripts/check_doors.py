@@ -78,7 +78,7 @@ def static_checks() -> None:
                    "Median order", "door-stopwatch-value",
                    "Model check numbers", "optionLabel", "loadState",
                    "Edit your floor", "/owner/layout_editor.js", "door-photo-read",
-                   "door-photo-reader", "/api/v4/muse/budget", "about 20 seconds",
+                   "door-photo-reader", "/api/v4/muse/budget", "Reading the photo.",
                    "fieldProblem", "Read the picture again", "Pick another picture", "Try again",
                    "Save these answers and load my order file", "Answer five numbers instead",
                    "Read dates month first and load again", "Use column ", "Load without quantities (1 unit a line)",
@@ -119,54 +119,55 @@ def _no_key_answer(route) -> None:
     route.fulfill(status=200, content_type="application/json", body=json.dumps(res))
 
 
-NO_CLAUDE_SENTENCE = ("Claude could not read the picture this time (the claude command is not installed). "
-                      "We started you from a standard floor: change it below to match yours.")
+# A sample answer with every part of a reading: the plan turned, six docks, PACK and the unloading door placed.
+FULL_READING = {"turned": "left_to_bottom", "n_aisles": 8, "bays_per_side": 14, "n_cross_aisles": 0, "n_docks": 6,
+                "dock_at": [0.48, 0.58, 0.68, 0.78, 0.88, 0.96], "pack_at": 0.12, "in_wall": "front",
+                "in_at": 0.8, "n_pack_stations": 5, "narrow": False, "confidence": 0.5,
+                "labels_seen": ["Pallet Racks", "Motortruck Dock", "Bench Area"]}
 
 
 def reader_walk(page, port: int) -> None:
-    """The photo door with Claude Sonnet as the reader, in two studios.
+    """The photo door with Meta's Muse as the reader, in a studio in test mode.
 
-    One is in test mode (the stored test reading, the command never starts); the other is a studio in
-    cache mode whose claude command is a missing file (the plain "could not read" sentence)."""
-    from opsr.lab import floor_config
+    The studio runs in this process, so its mock Muse gives this walk FULL_READING as the stored sample answer:
+    the rows and the editor must show the turn, the docks, PACK and the unloading door."""
+    import json
+    from opsr.lab import floor_config, muse
     keys = set(getattr(floor_config, "POSITION_KEYS", ()) or ())
     base = "http://127.0.0.1:%d/" % port
     sketch = OUT / "sketch_reader.png"
     sketch.write_bytes(PNG + bytes([1]))
-    missing = OUT / "no_such_claude.exe"
-    assert not missing.exists()
-    saved = {k: os.environ.get(k) for k in ("FLOORLAB_PHOTO_READER", "FLOORLAB_CLAUDE_CLI", "FLOORLAB_MUSE")}
+    saved = {k: os.environ.get(k) for k in ("FLOORLAB_PHOTO_READER", "FLOORLAB_MUSE")}
+    saved_mock = muse._SHARED_MOCK
     try:
-        # --- test mode: the stored test reading, named as Claude Sonnet's stand-in
-        os.environ["FLOORLAB_PHOTO_READER"] = "claude-sonnet"
+        os.environ["FLOORLAB_PHOTO_READER"] = "muse"
         os.environ["FLOORLAB_MUSE"] = "mock"
-        os.environ["FLOORLAB_CLAUDE_CLI"] = str(missing)  # even if it were asked for, nothing could start
+        muse._SHARED_MOCK = muse.MockMuse(replies=dict(muse.MOCK_REPLIES, floor_reader=[json.dumps(FULL_READING)]))
         page.goto("about:blank")  # a full load: the fixture demo page before this one must not carry over
         page.goto(base + "#owner")
         page.wait_for_selector("[data-check-group]", timeout=30000)
         page.locator('[data-open-door="photo"]').first.click()
         page.wait_for_selector(".door-photo", timeout=20000)
         page.wait_for_function(
-            "() => { const o = document.querySelector('#door-photo-reader'); return o && o.innerText.indexOf('Pictures are read by Claude Sonnet') === 0; }",
-            timeout=20000)
+            "t => { const o = document.querySelector('#door-photo-reader'); return o && o.innerText.indexOf(t) === 0; }",
+            arg="Pictures are read by Meta's Muse (test mode: a stored sample answer is used)", timeout=20000)
         # Slow the answer down a little, so the waiting words and the disabled picker can be seen.
         page.evaluate("""() => { const f = window.fetch.bind(window); window.fetch = function (u, o) {
             if (String(u).indexOf('floor-image') >= 0) return new Promise(r => setTimeout(r, 1500)).then(() => f(u, o));
             return f(u, o); }; }""")
         page.set_input_files(".door-photo input[type=file]", str(sketch))
         page.wait_for_function(
-            "() => { const o = document.querySelector('.door-photo .door-out'); return o && o.innerText.indexOf('Reading your picture with Claude Sonnet (about 20 seconds)') === 0; }",
+            "() => { const o = document.querySelector('.door-photo .door-out'); return o && o.innerText.indexOf('Reading the photo.') === 0; }",
             timeout=20000)
         assert page.locator(".door-photo input[type=file]").is_disabled(), "the picker waits for the answer"
         page.wait_for_selector("#door-photo-read", timeout=30000)
         said = page.locator("#door-photo-read").inner_text()
-        assert "test mode" in said and "Claude Sonnet" in said and "not really read" in said, said
-        assert "Muse read" not in page.locator(".door-photo").inner_text()
+        assert "test mode" in said and "not really read" in said, said
         assert not page.locator(".door-photo input[type=file]").is_disabled()
         rows = page.locator(".door-photo .door-field-row").all_inner_texts()
         text = chr(10).join(rows)
         assert "We turned your plan so the truck doors are at the bottom (they were on the left wall)" in text, text
-        assert "(from the test reading)" in text and "from your picture" not in text, text
+        assert "Aisles: 8 (from the sample answer)" in text and "from your picture" not in text, text
         if "dock_at" in keys:
             assert "Truck docks: 48%, 58%, 68%, 78%, 88% and 96% along the front wall" in text, text
         else:
@@ -185,22 +186,9 @@ def reader_walk(page, port: int) -> None:
         assert int(ed.locator('.le-num[data-le-key="n_docks"]').input_value()) == 6
         assert ed.locator('select[data-le-key="depot"]').input_value() == "left"
         page.wait_for_selector(".door-photo .le-preview svg", timeout=10000)
-        page.screenshot(path=str(OUT / "door_photo_claude_test_mode.png"))
-        # --- cache mode, the claude command is a missing file: one plain sentence
-        os.environ["FLOORLAB_MUSE"] = "cache"
-        page.goto("about:blank")
-        page.goto(base + "#owner")
-        page.wait_for_selector("[data-check-group]", timeout=30000)
-        page.locator('[data-open-door="photo"]').first.click()
-        page.wait_for_selector(".door-photo", timeout=20000)
-        page.set_input_files(".door-photo input[type=file]", str(sketch))
-        page.wait_for_selector("#door-photo-read", timeout=60000)
-        assert page.locator("#door-photo-read").inner_text().strip() == NO_CLAUDE_SENTENCE
-        assert page.locator("#door-photo-read").get_attribute("data-read") == "no"
-        assert page.locator(".door-photo .door-field-row").count() == 0
-        assert page.locator(".door-photo .le-root").count() == 1
-        page.screenshot(path=str(OUT / "door_photo_claude_missing.png"))
+        page.screenshot(path=str(OUT / "door_photo_reader_test_mode.png"))
     finally:
+        muse._SHARED_MOCK = saved_mock
         for k, v in saved.items():
             if v is None:
                 os.environ.pop(k, None)

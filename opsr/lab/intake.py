@@ -744,10 +744,6 @@ NOT_READ_OFF = ("Reading pictures is switched off in this studio, so the "
 NOT_READ_OFF_KEPT = ("Reading pictures is switched off in this studio, so "
                      "the picture was not read. We kept your saved floor: "
                      "change it below to match yours.")
-CLAUDE_STANDS_IN = "(instead of Meta's Muse)"
-CLAUDE_TEST_MODE = ("This studio is in test mode, so a stored test reading "
-                    "was used instead of %s and your picture was not "
-                    "really read.")
 ROUGH_GUESS = (" This reading is a rough guess: check the drawing and the "
                "numbers below and change what is wrong.")
 CLAMP_NOUN = {"n_aisles": "aisles", "bays_per_side": "bays along each side",
@@ -757,15 +753,6 @@ TURNED_WALL = {"left_to_bottom": "left", "right_to_bottom": "right",
                "top_to_bottom": "top"}
 POSITION_READING = ("turned", "dock_at", "pack_at", "in_wall", "in_at")
 READING_ALL = READING_KEYS + POSITION_READING
-
-
-def _claude_failed_sentence(reason: str, kept: bool = False) -> str:
-    """The plain sentence when the Claude reader gave nothing usable."""
-    reason = str(reason or "no reason given").strip().rstrip(".")
-    tail = ("We kept your saved floor: change it below to match yours."
-            if kept else "We started you from a standard floor: change it "
-            "below to match yours.")
-    return "Claude could not read the picture this time (%s). %s" % (reason, tail)
 
 
 def _as_int(val):
@@ -1104,12 +1091,13 @@ def _position_rows(info: dict, pos_keys: set, conf) -> list:
 
 def read_floor_image(data: bytes, mime: str | None, base=None, *,
                      session: str = "anon", mode=None, client=None,
-                     deps=None, reader=None, runner=None,
+                     deps=None, reader=None,
                      retry: bool = True) -> dict:
     """Read a floor-plan photo; return an IntakeResult.
 
     The reader is chosen by the studio's environment (FLOORLAB_PHOTO_READER),
-    never by the request; reader= is for tests and the live check."""
+    never by the request; reader= is for tests and the live check, and is
+    checked the same way (anything unknown is Muse)."""
     from opsr.lab import floor_config as _fc
     from opsr.lab import photo_reader
     deps = _deps(deps)
@@ -1130,8 +1118,10 @@ def read_floor_image(data: bytes, mime: str | None, base=None, *,
             pass
     images = [{"mime": "image/%s" % ("png" if kind == "png" else "jpeg"),
                "b64": base64.b64encode(bytes(data)).decode("ascii")}]
-    reader = reader or photo_reader.choose_reader()
-    claude = photo_reader.is_claude(reader)
+    # Only "muse" or "off" go on from here: an unknown value is Muse, with the
+    # one warning line, and is never copied into the answer.
+    reader = photo_reader.choose_reader(
+        {"FLOORLAB_PHOTO_READER": reader} if reader else None)
     label = photo_reader.label_of(reader)
     calls = 0
     cached_any = False
@@ -1140,29 +1130,9 @@ def read_floor_image(data: bytes, mime: str | None, base=None, *,
     reply = None
     parsed: dict = {}
     seconds = 0.0
-    claude_cost = None
-    claude_model = None
-    fail_reason = ""
     started = time.monotonic()
     if reader == "off":
         used_mode = "off"
-    elif claude:
-        if photo_reader.is_test_mode(mode):
-            # Test mode: the stored reading, and the command is never started.
-            used_mode = "mock"
-            parsed = copy.deepcopy(photo_reader.TEST_READING)
-        else:
-            used_mode = "live"
-            got = photo_reader.read_picture(bytes(data), images[0]["mime"],
-                                            reader, runner=runner)
-            seconds = float(got.get("seconds") or 0.0)
-            claude_model = got.get("model")
-            if got.get("ok"):
-                parsed = dict(got.get("reading") or {})
-                cached_any = bool(got.get("cached"))
-                claude_cost = got.get("cost_usd")
-            else:
-                fail_reason = got.get("reason") or "no reason given"
     else:
         system, user = _photo_prompt(None)
         reply, parsed = _muse_call("floor_reader", system, user, images,
@@ -1296,18 +1266,8 @@ def read_floor_image(data: bytes, mime: str | None, base=None, *,
     if "in_wall" in info:
         from_picture.append("where goods are unloaded")
     if read_ok:
-        if claude and sample:
-            lead = CLAUDE_TEST_MODE % label + " "
-            source = "the test reading"
-        elif claude:
-            lead = "%s read your picture %s." % (label, CLAUDE_STANDS_IN)
-            if cached_any:
-                lead += " It was read earlier, so no new read was needed."
-            lead += " "
-            source = "your picture"
-        else:
-            lead = READ_TEST_MODE + " " if sample else ""
-            source = "the sample answer" if sample else "your picture"
+        lead = READ_TEST_MODE + " " if sample else ""
+        source = "the sample answer" if sample else "your picture"
         message = lead
         if from_picture:
             message += "From %s: %s." % (source, _join_plain(from_picture))
@@ -1324,16 +1284,13 @@ def read_floor_image(data: bytes, mime: str | None, base=None, *,
         understood = [{"path": "layout", "line": _txt(message, "code"),
                        "source": "code"}]
     elif base_kept:
-        message = ((CLAUDE_TEST_MODE % label if claude else READ_TEST_MODE)
-                   + READ_SAMPLE_KEPT)
+        message = READ_TEST_MODE + READ_SAMPLE_KEPT
         understood = [{"path": "layout", "line": _txt(message, "code"),
                        "source": "code"}]
-        source = "the test reading" if claude else "the sample answer"
+        source = "the sample answer"
     else:
         if reader == "off":
             message = NOT_READ_OFF_KEPT if has_base else NOT_READ_OFF
-        elif claude:
-            message = _claude_failed_sentence(fail_reason, has_base)
         else:
             message = _not_read_sentence(reply, has_base)
         understood = [{"path": "layout", "line": _txt(message, "code"),
@@ -1356,24 +1313,14 @@ def read_floor_image(data: bytes, mime: str | None, base=None, *,
               "demand": {"per_day": cfg["orders"]["per_day"],
                          "n_sku": cfg["orders"]["n_sku"]},
               "money": {"wage_per_hour": cfg["money"]["wage_per_hour"]}}
-    if claude:
-        if not read_ok:
-            note = "Picture not read"
-        elif sample:
-            note = "%s test reading; nothing was started" % label
-        else:
-            note = "%s read the picture" % label
-    else:
-        note = "Muse read the labels" if read_ok else "Picture not read"
+    note = "Muse read the labels" if read_ok else "Picture not read"
     # A passing cause (a timeout, an answer that could not be used) is worth
-    # another try; a reader that is missing or switched off is not.
+    # another try; a studio with no Meta key (cache mode) or with reading
+    # switched off is not.
     retry_ok = False
     if not read_ok and not base_kept and reader != "off":
-        if claude:
-            retry_ok = bool(fail_reason) and "not installed" not in fail_reason
-        else:
-            err = str(getattr(reply, "error", "") or "")
-            retry_ok = not (used_mode == "cache" or "cache miss" in err)
+        err = str(getattr(reply, "error", "") or "")
+        retry_ok = not (used_mode == "cache" or "cache miss" in err)
     muse = {"calls": calls, "usd": usd, "cached": cached_any,
             "mode": used_mode, "note": note,
             "read": bool(read_ok), "message": message, "retry": retry_ok,
@@ -1381,8 +1328,7 @@ def read_floor_image(data: bytes, mime: str | None, base=None, *,
             "from_picture": from_picture, "defaults": defaults,
             "reader": (reader if (read_ok and reader != "off") else "none"),
             "reader_label": label if read_ok else "nobody",
-            "seconds": seconds, "claude_cost_usd": claude_cost,
-            "model": claude_model, "source_word": source,
+            "seconds": seconds, "source_word": source,
             "notes": notes, "low_confidence": low,
             "reading": parsed if read_ok else {}}
     return _new_result("photo", cfg, filled, "photo", fields, understood,

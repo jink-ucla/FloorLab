@@ -1,15 +1,13 @@
-"""Who reads a floor picture: Meta's Muse by default, or an optional local reader.
+"""Who reads a floor picture: Meta's Muse, or nobody when reading is switched off.
 
-Every test uses a fake runner, the recorded fixture or a fake command: the real
-claude command is never started (an autouse fixture makes the real runner fail
-the test), no model is called and no key is read or set.
+No test calls a model: they use the stored sample answer or a stubbed Muse
+reply, and no key is read or set.
 """
 import base64
 import importlib.util
 import io
 import json
 import logging
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -22,48 +20,35 @@ from opsr.studio import v4_routes
 from tests.muse_stubs import STUB
 
 ROOT = Path(__file__).resolve().parent.parent
-STREAM = ROOT / "tests" / "fixtures" / "claude_cli_stream.jsonl"
 PNG = bytes.fromhex(
     "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c489"
     "0000000d49444154789c626001000000ffff0300000600055bf909350000000049454e44ae426082")
-PNG2 = PNG + b"\x00"
 POSITIONS = ("pack_at", "dock_at", "in_at")
-REAL_RUN = PR._run_subprocess
+# A full reading with every key the Muse prompt asks for, as plain values.
+READING = {
+    "turned": "left_to_bottom", "n_aisles": 8, "bays_per_side": 14,
+    "n_cross_aisles": 0, "n_docks": 6,
+    "dock_at": [0.48, 0.58, 0.68, 0.78, 0.88, 0.96], "pack_at": 0.12,
+    "in_wall": "front", "in_at": 0.8, "n_pack_stations": 5, "narrow": False,
+    "confidence": 0.5,
+    "labels_seen": ["RAIL CAR AISLE - 4 DOORS", "4-Deep", "3-Deep", "2-Deep",
+                    "Pallet Racks", "Motortruck Dock", "Bench Area",
+                    "12 Shipping and Receiving Spaces"],
+}
 
 
-def _stream_text() -> str:
-    return STREAM.read_text(encoding="utf-8")
+class _TimesOut:
+    """A live Muse stand-in that never answers in time (nothing leaves the machine)."""
 
-
-class Runner:
-    """A fake for the subprocess call; records what it was given."""
-
-    def __init__(self, stdout=None, code=0, stderr="", error=None):
-        self.stdout = _stream_text() if stdout is None else stdout
-        self.code, self.stderr, self.error = code, stderr, error
-        self.calls = []
-
-    def __call__(self, args, stdin_text, cwd, env, timeout):
-        self.calls.append({"args": list(args), "stdin": stdin_text, "cwd": cwd,
-                           "env": dict(env), "timeout": timeout,
-                           "cwd_was_empty": not any(Path(cwd).iterdir())})
-        if self.error is not None:
-            raise self.error
-        return self.code, self.stdout, self.stderr
-
-
-def _never(*a, **k):
-    raise AssertionError("the real claude command must never start in a test")
+    def complete(self, system, user, images=None):
+        raise TimeoutError("timed out")
 
 
 @pytest.fixture(autouse=True)
 def _safe(tmp_path, monkeypatch):
-    monkeypatch.setattr(PR, "_run_subprocess", _never)
-    monkeypatch.setattr(PR, "CACHE_DIR", tmp_path / "photo_readings")
     monkeypatch.setattr(intake, "MEDIA_DIR", tmp_path / "media")
     monkeypatch.setattr(muse_mod, "CACHE_DIR", tmp_path / "muse_cache")
     monkeypatch.delenv("FLOORLAB_PHOTO_READER", raising=False)
-    monkeypatch.delenv("FLOORLAB_CLAUDE_CLI", raising=False)
     monkeypatch.setattr(PR, "_WARNED", set())
     import opsr.lab.suggest as _suggest
     calls, usd = _suggest._LLM_CALLS, _suggest._LLM_USD
@@ -75,7 +60,12 @@ def _safe(tmp_path, monkeypatch):
     muse_mod._SESSION_CALLS.update(sess)
 
 
-def _read(monkeypatch, reader, muse_mode, runner=None, data=PNG, base=None, positions=None):
+def _reply(reading):
+    """Muse's answer, stubbed: this reading for the floor reader."""
+    return muse_mod.MockMuse(replies={"floor_reader": [json.dumps(reading)]})
+
+
+def _read(monkeypatch, reader, muse_mode, client=None, base=None, positions=None):
     if reader is None:
         monkeypatch.delenv("FLOORLAB_PHOTO_READER", raising=False)
     else:
@@ -83,170 +73,14 @@ def _read(monkeypatch, reader, muse_mode, runner=None, data=PNG, base=None, posi
     monkeypatch.setenv("FLOORLAB_MUSE", muse_mode)
     if positions is not None:
         monkeypatch.setattr(FC, "POSITION_KEYS", tuple(positions), raising=False)
-    return intake.read_floor_image(data, "image/png", base, runner=runner)
-
-
-# ------------------------------------------------------------- the command
-
-def test_the_command_list_has_every_safety_flag_and_the_picture_on_stdin():
-    run = Runner()
-    got = PR.run_claude(PNG, "image/png", "claude-sonnet", runner=run,
-                        cli="claude-x", environ={"PATH": "p", "MODEL_API_KEY": "placeholder"})
-    assert got["ok"]
-    call = run.calls[0]
-    args = call["args"]
-    assert isinstance(args, list) and args[0] == "claude-x"
-    assert args[args.index("--model") + 1] == "sonnet"
-    assert args[args.index("--tools") + 1] == ""
-    for flag in ("-p", "--strict-mcp-config", "--safe-mode", "--no-session-persistence",
-                 "--disable-slash-commands", "--verbose"):
-        assert flag in args, flag
-    assert args[args.index("--input-format") + 1] == "stream-json"
-    assert args[args.index("--output-format") + 1] == "stream-json"
-    schema = json.loads(args[args.index("--json-schema") + 1])
-    assert set(schema["required"]) >= {"turned", "n_aisles", "dock_at", "pack_at", "in_wall",
-                                       "in_at", "confidence", "labels_seen"}
-    assert "family" not in schema["properties"]
-    assert "ignore" in args[args.index("--system-prompt") + 1].lower()
-    joined = " ".join(args).lower()
-    assert "bash" not in joined and "--allowed" not in joined and "--dangerously" not in joined
-    assert "Read" not in args
-    # one stream-json user line with a base64 image block
-    lines = call["stdin"].splitlines()
-    assert len(lines) == 1
-    msg = json.loads(lines[0])
-    block = msg["message"]["content"][0]
-    assert msg["type"] == "user" and block["type"] == "image"
-    assert block["source"]["type"] == "base64"
-    assert base64.b64decode(block["source"]["data"]) == PNG
-    # fresh empty directory, 150 s, and no key in the child's environment
-    assert call["cwd_was_empty"] and call["timeout"] == 150
-    assert "MODEL_API_KEY" not in call["env"] and call["env"]["PATH"] == "p"
-    assert not Path(call["cwd"]).exists(), "the temporary folder is removed"
-
-
-def test_haiku_uses_the_haiku_model():
-    run = Runner()
-    PR.run_claude(PNG, "image/png", "claude-haiku", runner=run, cli="c")
-    assert run.calls[0]["args"][run.calls[0]["args"].index("--model") + 1] == "haiku"
-
-
-def test_the_default_runner_uses_an_argument_list_and_no_shell(monkeypatch):
-    seen = {}
-
-    class FakeProc:
-        pid = 1
-        returncode = 0
-
-        def __init__(self, args, **kw):
-            seen["args"], seen["kw"] = args, kw
-
-        def communicate(self, input=None, timeout=None):
-            seen["input"], seen["timeout"] = input, timeout
-            return "out", "err"
-
-    monkeypatch.setattr(subprocess, "Popen", FakeProc)
-    got = REAL_RUN(["c", "--tools", ""], "stdin text", ".", {"A": "b"}, 7)
-    assert got == (0, "out", "err")
-    assert isinstance(seen["args"], list) and seen["kw"]["shell"] is False
-    assert seen["input"] == "stdin text" and seen["timeout"] == 7
-    assert seen["kw"]["env"] == {"A": "b"}
-
-
-def test_a_timeout_kills_the_whole_process_tree(monkeypatch):
-    killed = []
-
-    class FakeProc:
-        pid = 4242
-        returncode = None
-
-        def __init__(self, args, **kw):
-            self.calls = 0
-
-        def communicate(self, input=None, timeout=None):
-            self.calls += 1
-            if self.calls == 1:
-                raise subprocess.TimeoutExpired("c", timeout)
-            return "", ""
-
-        def kill(self):
-            killed.append("direct")
-
-    monkeypatch.setattr(subprocess, "Popen", FakeProc)
-    monkeypatch.setattr(PR, "_kill_tree", lambda proc: killed.append(proc.pid))
-    with pytest.raises(subprocess.TimeoutExpired):
-        REAL_RUN(["c"], "x", ".", {}, 1)
-    assert killed == [4242]
-
-
-def test_recorded_fixture_parses_into_the_reading():
-    fixture = json.loads(_stream_text().splitlines()[3])
-    assert PR.TEST_READING == fixture["structured_output"]
-    got = PR.parse_stream(_stream_text())
-    assert got["ok"] and got["reading"] == PR.TEST_READING
-    assert got["model"] == "claude-sonnet-5-5"
-    assert got["cost_usd"] == pytest.approx(0.0239, abs=1e-3)
-    run = Runner()
-    res = PR.run_claude(PNG, "image/png", "claude-sonnet", runner=run, cli="c")
-    assert res["ok"] and res["reading"]["turned"] == "left_to_bottom"
-    assert isinstance(res["seconds"], float) and res["cost_usd"] == got["cost_usd"]
-
-
-def test_failures_become_plain_sentences(monkeypatch):
-    def fail(**kw):
-        return PR.run_claude(PNG, "image/png", "claude-sonnet", cli="c", **kw)
-
-    assert fail(runner=Runner(error=subprocess.TimeoutExpired("c", 150)))["reason"] \
-        == "Claude did not answer in 150 s"
-    assert fail(runner=Runner(error=FileNotFoundError("nope")))["reason"] \
-        == "the claude command is not installed"
-    monkeypatch.setattr(PR.shutil, "which", lambda name: None)
-    none = PR.run_claude(PNG, "image/png", "claude-sonnet", runner=Runner())
-    assert none["ok"] is False and none["reason"] == "the claude command is not installed"
-    err = fail(runner=Runner(stdout="", code=1, stderr="\nError: login needed\nmore lines"))
-    assert err["ok"] is False and err["reason"] == "Error: login needed"
-    bad = fail(runner=Runner(stdout='{"type":"result","subtype":"success","is_error":false,'
-                                    '"structured_output":{"n_aisles":"many"}}\n'))
-    assert bad["reason"] == "Claude's answer could not be used"
-    junk = fail(runner=Runner(stdout="not json at all\n"))
-    assert junk["reason"] == "Claude's answer could not be used"
-    long_line = fail(runner=Runner(stdout="", code=1, stderr="E: " + "x" * 400))
-    assert len(long_line["reason"]) <= 100
-    keyish = fail(runner=Runner(stdout="", code=1, stderr="bad key " + "A1b2C3d4" * 6))
-    assert "A1b2C3d4A1b2" not in keyish["reason"] and "[hidden]" in keyish["reason"]
-    flagged = fail(runner=Runner(stdout='{"type":"result","subtype":"error","is_error":true,'
-                                        '"result":"Credit balance is too low"}\n', code=1))
-    assert flagged["reason"] == "Credit balance is too low"
-
-
-def test_only_one_read_runs_at_a_time():
-    import threading
-    import time
-    active, peak = [0], [0]
-    guard = threading.Lock()
-
-    def slow(args, stdin_text, cwd, env, timeout):
-        with guard:
-            active[0] += 1
-            peak[0] = max(peak[0], active[0])
-        time.sleep(0.05)
-        with guard:
-            active[0] -= 1
-        return 0, _stream_text(), ""
-
-    threads = [threading.Thread(target=lambda: PR.run_claude(
-        PNG, "image/png", "claude-sonnet", runner=slow, cli="c")) for _ in range(3)]
-    [t.start() for t in threads]
-    [t.join() for t in threads]
-    assert peak[0] == 1
+    return intake.read_floor_image(PNG, "image/png", base, client=client)
 
 
 # ----------------------------------------------------- choosing the reader
 
 @pytest.mark.parametrize("raw,want", [
     (None, "muse"), ("", "muse"), ("muse", "muse"), ("off", "off"),
-    ("claude-sonnet", "claude-sonnet"), ("Claude-Haiku", "claude-haiku"),
-    ("gpt-9", "muse"),
+    ("OFF", "off"), ("gpt-9", "muse"),
 ])
 def test_choose_reader(raw, want):
     env = {} if raw is None else {"FLOORLAB_PHOTO_READER": raw}
@@ -260,129 +94,84 @@ def test_an_unknown_reader_warns_once(caplog):
     assert len([r for r in caplog.records if "banana" in r.getMessage()]) == 1
 
 
-def test_the_command_is_found_from_the_environment():
-    assert PR.find_cli({"FLOORLAB_CLAUDE_CLI": "C:/x/claude.exe"}) == "C:/x/claude.exe"
+def test_muse_and_off_are_the_only_readers():
+    assert PR.VALID_READERS == ("muse", "off")
 
 
-def test_mock_mode_uses_the_stored_test_reading_and_never_starts_the_command(monkeypatch):
-    run = Runner(error=AssertionError("must not run"))
-    res = _read(monkeypatch, "claude-sonnet", "mock", run)
-    assert run.calls == []
+def test_an_unknown_reader_argument_is_read_by_muse_and_never_echoed(caplog):
+    with caplog.at_level(logging.WARNING, logger="floorlab.photo_reader"):
+        res = intake.read_floor_image(PNG, "image/png", None, mode="mock", deps=STUB,
+                                      reader="gpt-9")
     m = res["muse"]
-    assert m["read"] and m["mode"] == "mock" and m["reader"] == "claude-sonnet"
-    assert "test mode" in m["message"] and "Claude Sonnet" in m["message"]
-    assert "not really read" in m["message"]
-    assert m["calls"] == 0 and m["usd"] == 0.0
-    assert res["config"]["layout"]["n_docks"] == 6
-    assert res["config"]["layout"]["depot"] == "left"
-    assert "Muse read" not in json.dumps(m)
+    assert m["read"] and m["reader"] == "muse" and m["reader_label"] == "Meta's Muse"
+    assert "gpt-9" not in json.dumps(res)
+    assert len([r for r in caplog.records if "gpt-9" in r.getMessage()]) == 1
+
+
+def test_mock_mode_uses_the_stored_sample_answer(monkeypatch):
+    res = _read(monkeypatch, "muse", "mock")
+    m = res["muse"]
+    assert m["read"] and m["mode"] == "mock" and m["reader"] == "muse"
+    assert "test mode" in m["message"] and "not really read" in m["message"]
+    assert m["calls"] == 1 and m["usd"] == 0.0
+    assert m["from_picture"] == ["aisles"] and res["config"]["layout"]["n_aisles"] == 10
 
 
 def test_a_saved_floor_is_kept_in_test_mode(monkeypatch):
     base = FC.preset_config("A")
     base["layout"].update({"n_aisles": 6, "depot": "center", "n_docks": 2})
-    res = _read(monkeypatch, "claude-haiku", "mock", Runner(), base=base)
+    res = _read(monkeypatch, "muse", "mock", base=base)
     assert res["config"]["layout"] == base["layout"]
     assert res["muse"]["read"] is False and res["muse"]["base_kept"] is True
     assert "kept" in res["muse"]["message"]
 
 
-def test_unset_reader_never_starts_the_command(monkeypatch):
-    run = Runner(error=AssertionError("must not run"))
-    sample = _read(monkeypatch, None, "mock", run)
-    assert run.calls == [] and sample["muse"]["mode"] == "mock"
+def test_unset_reader_is_muse(monkeypatch):
+    sample = _read(monkeypatch, None, "mock")
+    assert sample["muse"]["mode"] == "mock"
     assert sample["muse"]["reader"] == "muse"
-    nokey = _read(monkeypatch, None, "cache", run)
-    assert run.calls == [] and nokey["muse"]["read"] is False
+    nokey = _read(monkeypatch, None, "cache")
+    assert nokey["muse"]["read"] is False
     assert nokey["muse"]["reader"] == "none"
     assert "no Meta key" in nokey["muse"]["message"]
 
 
-def test_muse_only_and_off_never_start_the_command(monkeypatch):
-    run = Runner(error=AssertionError("must not run"))
-    only = _read(monkeypatch, "muse", "cache", run)
-    assert run.calls == [] and only["muse"]["read"] is False
+def test_muse_with_no_key_and_off_read_nothing(monkeypatch):
+    only = _read(monkeypatch, "muse", "cache")
+    assert only["muse"]["read"] is False
     assert "no Meta key" in only["muse"]["message"]
-    off = _read(monkeypatch, "off", "mock", run)
-    assert run.calls == [] and off["muse"]["read"] is False and off["muse"]["reader"] == "none"
+    off = _read(monkeypatch, "off", "mock")
+    assert off["muse"]["read"] is False and off["muse"]["reader"] == "none"
+    assert off["muse"]["calls"] == 0, "switched off, Muse is never asked"
     assert "switched off" in off["muse"]["message"] and off["fields"] == []
 
 
 def test_the_request_cannot_choose_the_reader(monkeypatch):
     monkeypatch.setenv("FLOORLAB_PHOTO_READER", "off")
-    monkeypatch.setenv("FLOORLAB_MUSE", "cache")
-    monkeypatch.setattr(PR, "_run_subprocess", _never)
+    monkeypatch.setenv("FLOORLAB_MUSE", "mock")
     body = {"data": "data:image/png;base64," + base64.b64encode(PNG).decode("ascii"),
-            "reader": "claude-sonnet", "photo_reader": "claude-sonnet"}
+            "reader": "muse", "photo_reader": "muse"}
     req = type("Q", (), {"json": body})()
     status, res = intake.route_floor_image(req)
     assert status == 200 and res["muse"]["read"] is False
+    assert "switched off" in res["muse"]["message"]
 
 
-# ---------------------------------------------------- a real (faked) Claude read
+# ----------------------------------------------------------- a failed read
 
-def test_claude_read_through_a_fake_runner_names_who_read_it(monkeypatch):
-    run = Runner()
-    res = _read(monkeypatch, "claude-sonnet", "cache", run)
-    assert len(run.calls) == 1
-    m = res["muse"]
-    assert m["read"] and m["reader"] == "claude-sonnet" and m["mode"] == "live"
-    assert m["message"].startswith(
-        "Claude Sonnet read your picture (standing in for Meta's Muse until the final test).")
-    assert "From your picture:" in m["message"] and "Standard values" not in m["message"]
-    assert m["calls"] == 0 and m["usd"] == 0.0 and "no Meta spend" in m["note"]
-    assert m["claude_cost_usd"] == pytest.approx(0.0239, abs=1e-3)
-    assert isinstance(m["seconds"], float)
-    assert "Muse read" not in json.dumps(m)
-
-
-def test_a_failed_claude_read_says_so_plainly(monkeypatch):
-    res = _read(monkeypatch, "claude-sonnet", "cache",
-                Runner(error=subprocess.TimeoutExpired("c", 150)))
+def test_a_failed_read_says_so_plainly(monkeypatch):
+    res = _read(monkeypatch, "muse", "live", _TimesOut())
     assert res["muse"]["read"] is False and res["fields"] == []
     assert res["muse"]["message"] == (
-        "Claude could not read the picture this time (Claude did not answer in 150 s). "
+        "The picture could not be read this time. "
         "We started you from a standard floor: change it below to match yours.")
     base = FC.preset_config("A")
     base["layout"].update({"n_aisles": 6, "depot": "center"})
-    kept = _read(monkeypatch, "claude-sonnet", "cache", Runner(error=FileNotFoundError("x")), base=base)
+    kept = _read(monkeypatch, "muse", "live", _TimesOut(), base=base)
     assert kept["config"]["layout"] == base["layout"] and kept["muse"]["base_kept"] is True
     assert kept["muse"]["message"] == (
-        "Claude could not read the picture this time (the claude command is not installed). "
+        "The picture could not be read this time. "
         "We kept your saved floor: change it below to match yours.")
-
-
-def test_a_missing_command_file_is_a_plain_sentence(monkeypatch, tmp_path):
-    # the real runner, pointed at a file that does not exist: nothing starts
-    monkeypatch.setenv("FLOORLAB_CLAUDE_CLI", str(tmp_path / "no_such_claude.exe"))
-    res = _read(monkeypatch, "claude-sonnet", "cache", REAL_RUN)
-    assert res["muse"]["read"] is False
-    assert "the claude command is not installed" in res["muse"]["message"]
-    assert "could not read the picture this time" in res["muse"]["message"]
-
-
-def test_a_cache_hit_needs_no_new_read(monkeypatch):
-    run = Runner()
-    first = _read(monkeypatch, "claude-sonnet", "cache", run)
-    assert len(run.calls) == 1 and first["muse"]["cached"] is False
-    again = _read(monkeypatch, "claude-sonnet", "cache", Runner(error=AssertionError("no new read")))
-    assert again["muse"]["cached"] is True and again["muse"]["read"] is True
-    assert "read earlier" in again["muse"]["message"]
-    assert again["config"]["layout"] == first["config"]["layout"]
-    files = list(PR.CACHE_DIR.glob("*.json"))
-    assert [f.name for f in files] == ["%s-claude-sonnet-%s.json" % (PR.picture_digest(PNG), PR.SCHEMA_VERSION)]
-    text = files[0].read_text(encoding="utf-8")
-    assert base64.b64encode(PNG).decode("ascii") not in text and "key" not in text.lower()
-    assert json.loads(text)["reading"]["n_aisles"] == 8
-    # another picture, or another reader, is a new read
-    other = Runner()
-    _read(monkeypatch, "claude-sonnet", "cache", other, data=PNG2)
-    _read(monkeypatch, "claude-haiku", "cache", other)
-    assert len(other.calls) == 2
-    # a failure is never stored
-    assert PR.cache_get(b"nothing", "claude-sonnet") is None
-    _read(monkeypatch, "claude-sonnet", "cache", Runner(stdout=""), data=b"\x89PNG\r\n\x1a\nzzz")
-    assert len(list(PR.CACHE_DIR.glob("*.json"))) == 3
 
 
 # ------------------------------------------------------------------ mapping
@@ -467,7 +256,7 @@ def test_unknown_keys_are_ignored_and_strings_never_reach_the_config(monkeypatch
 
 
 def test_rows_for_the_positions_and_the_turn(monkeypatch):
-    res = _read(monkeypatch, "claude-sonnet", "mock", Runner(), positions=POSITIONS)
+    res = _read(monkeypatch, "muse", "mock", _reply(READING), positions=POSITIONS)
     rows = {f["path"]: f for f in res["fields"]}
     assert rows["layout.dock_at"]["display"] == "48%, 58%, 68%, 78%, 88% and 96% along the front wall"
     assert rows["layout.pack_at"]["display"] == "12% along the front wall"
@@ -480,31 +269,27 @@ def test_rows_for_the_positions_and_the_turn(monkeypatch):
     assert "where the truck docks are" in res["muse"]["from_picture"]
     assert "where goods are unloaded" in res["muse"]["from_picture"]
     # without the position keys the rows that stay are about what the config holds
-    res2 = _read(monkeypatch, "claude-sonnet", "mock", Runner(), positions=())
+    res2 = _read(monkeypatch, "muse", "mock", _reply(READING), positions=())
     paths = [f["path"] for f in res2["fields"]]
     assert "layout.dock_at" not in paths and "layout.depot" in paths and "layout.flow" in paths
     assert "turned" in paths
 
 
 def test_low_confidence_makes_every_row_ask(monkeypatch):
-    low = dict(PR.TEST_READING, confidence=0.3)
-    run = Runner(stdout=json.dumps({"type": "result", "subtype": "success", "is_error": False,
-                                    "structured_output": low}) + "\n")
-    res = _read(monkeypatch, "claude-sonnet", "cache", run, positions=POSITIONS)
+    low = dict(READING, confidence=0.3)
+    res = _read(monkeypatch, "muse", "mock", _reply(low), positions=POSITIONS)
     assert res["fields"] and all(f["amber"] and f["question"]["en"] == "Is this right?"
                                  for f in res["fields"])
     assert res["muse"]["low_confidence"] is True and "rough guess" in res["muse"]["message"]
-    fine = _read(monkeypatch, "claude-sonnet", "mock", Runner(), positions=POSITIONS)
+    fine = _read(monkeypatch, "muse", "mock", _reply(READING), positions=POSITIONS)
     assert fine["muse"]["low_confidence"] is False
     assert not any(f["path"].startswith("layout.dock") and f["amber"] for f in fine["fields"])
 
 
 def test_clamp_sentences_reach_the_door(monkeypatch):
-    big = dict(PR.TEST_READING, n_docks=12, n_aisles=2,
+    big = dict(READING, n_docks=12, n_aisles=2,
                dock_at=[round(0.05 + 0.08 * i, 2) for i in range(12)])
-    run = Runner(stdout=json.dumps({"type": "result", "subtype": "success", "is_error": False,
-                                    "structured_output": big}) + "\n")
-    res = _read(monkeypatch, "claude-sonnet", "cache", run, positions=POSITIONS)
+    res = _read(monkeypatch, "muse", "mock", _reply(big), positions=POSITIONS)
     msg = res["muse"]["message"]
     assert "The picture shows 12 truck doors; the floor model holds at most 6, so we used 6 spread like yours." in msg
     assert "2 aisles were read; the smallest floor has 4." in msg
@@ -513,7 +298,7 @@ def test_clamp_sentences_reach_the_door(monkeypatch):
 
 # ---------------------------------------------------------- muse prompt + budget
 
-def test_the_muse_prompt_asks_for_the_same_keys():
+def test_the_muse_prompt_asks_for_every_reading_key():
     system, user = intake._photo_prompt(None)
     for key in PR.READING_FIELDS:
         assert key in system and key in json.loads(user)["want"]
@@ -521,7 +306,7 @@ def test_the_muse_prompt_asks_for_the_same_keys():
     assert "family" not in system
 
 
-def test_muse_may_still_wrap_a_value_and_positions(monkeypatch):
+def test_muse_may_wrap_a_value_and_positions(monkeypatch):
     reply = json.dumps({"n_aisles": {"value": 9, "confidence": 0.9},
                         "pack_at": {"value": 0.9, "confidence": 0.8},
                         "in_wall": {"value": "back", "confidence": 0.8}, "labels_seen": []})
@@ -535,24 +320,24 @@ def test_muse_may_still_wrap_a_value_and_positions(monkeypatch):
 
 def test_the_budget_route_names_the_photo_reader(monkeypatch):
     monkeypatch.setenv("FLOORLAB_MUSE", "cache")
-    monkeypatch.setenv("FLOORLAB_PHOTO_READER", "claude-sonnet")
+    monkeypatch.setenv("FLOORLAB_PHOTO_READER", "off")
     status, body = muse_mod.route_budget()
-    assert status == 200 and body["photo_reader"] == "claude-sonnet"
-    assert body["photo_hint"] == "Pictures are read by Claude Sonnet"
+    assert status == 200 and body["photo_reader"] == "off"
+    assert body["photo_hint"] == "Pictures are not read: reading is switched off in this studio"
     monkeypatch.setenv("FLOORLAB_PHOTO_READER", "")
     status, body = muse_mod.route_budget()
     assert body["photo_reader"] == "none" and "no Meta key" in body["photo_hint"]
     monkeypatch.setenv("FLOORLAB_MUSE", "mock")
-    assert muse_mod.route_budget()[1]["photo_reader"] == "muse"
+    status, body = muse_mod.route_budget()
+    assert body["photo_reader"] == "muse" and body["photo_reader_label"] == "Meta's Muse"
+    assert body["photo_hint"] == "Pictures are read by Meta's Muse (test mode: a stored sample answer is used)"
 
 
 # ----------------------------------------------------------------- the route
 
-def test_route_answer_with_the_claude_reader_through_a_fake_runner(monkeypatch):
-    run = Runner()
-    monkeypatch.setattr(PR, "_run_subprocess", run)
-    monkeypatch.setenv("FLOORLAB_PHOTO_READER", "claude-haiku")
-    monkeypatch.setenv("FLOORLAB_MUSE", "cache")
+def test_route_answer_with_the_muse_reader_in_test_mode(monkeypatch):
+    monkeypatch.setenv("FLOORLAB_PHOTO_READER", "muse")
+    monkeypatch.setenv("FLOORLAB_MUSE", "mock")
     raw = json.dumps({"data": "data:image/png;base64," + base64.b64encode(PNG).decode("ascii")}).encode()
 
     class H:
@@ -568,11 +353,10 @@ def test_route_answer_with_the_claude_reader_through_a_fake_runner(monkeypatch):
     h = H()
     v4_routes.dispatch(h, "POST", h.path)
     status, res = h.sent
-    assert status == 200 and len(run.calls) == 1
-    assert res["muse"]["reader"] == "claude-haiku" and res["muse"]["read"] is True
-    assert res["muse"]["message"].startswith("Claude Haiku read your picture")
-    assert res["config"]["layout"]["n_aisles"] == 8
-    assert run.calls[0]["args"][run.calls[0]["args"].index("--model") + 1] == "haiku"
+    assert status == 200 and res["muse"]["calls"] == 1
+    assert res["muse"]["reader"] == "muse" and res["muse"]["read"] is True
+    assert res["muse"]["message"].startswith("This studio is in test mode")
+    assert res["config"]["layout"]["n_aisles"] == 10
 
 
 # ------------------------------------------------------- the live check script
@@ -617,15 +401,3 @@ def test_the_live_check_makes_one_muse_call_even_when_a_count_is_out_of_bounds()
     assert res["config"]["layout"]["n_docks"] == 6
     src = (ROOT / "scripts" / "live_photo_check.py").read_text(encoding="utf-8")
     assert "retry=False" in src
-
-
-@pytest.mark.skipif(__import__("os").name != "nt", reason="a .cmd wrapper is a Windows case")
-def test_a_hung_cmd_wrapper_is_killed_at_the_timeout(tmp_path):
-    import sys
-    import time
-    wrapper = tmp_path / "wrap.cmd"
-    wrapper.write_text('@echo off\r\n"%s" -c "import time; time.sleep(60)"\r\n' % sys.executable)
-    t0 = time.monotonic()
-    with pytest.raises(subprocess.TimeoutExpired):
-        REAL_RUN([str(wrapper)], "x", str(tmp_path), dict(__import__("os").environ), 2)
-    assert time.monotonic() - t0 < 20

@@ -1114,7 +1114,6 @@ function mountPhoto(host, ctx) {
   hint.textContent = PHOTO_HINT;
   wrap.appendChild(hint);
   /* Who reads the picture, from the studio itself (never chosen by the page). */
-  var readerInfo = { reader: "", label: "" };
   var readerLine = document.createElement("p");
   readerLine.className = "door-note";
   readerLine.id = "door-photo-reader";
@@ -1123,7 +1122,6 @@ function mountPhoto(host, ctx) {
     try {
       fetch("/api/v4/muse/budget").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d) return;
-        readerInfo = { reader: String(d.photo_reader || ""), label: String(d.photo_reader_label || "") };
         readerLine.textContent = d.photo_hint ? String(d.photo_hint) : "";
       }).catch(function () { /* the line stays empty */ });
     } catch (e) { /* ignore */ }
@@ -1204,10 +1202,7 @@ function mountPhoto(host, ctx) {
   }
   function readPicture(url) {
     keptUrl = url;
-    var claudeReader = /^claude-/.test(readerInfo.reader);
-    out.textContent = claudeReader
-      ? "Reading your picture with " + (readerInfo.label || "Claude") + " (about 20 seconds)…"
-      : "Reading the photo.";
+    out.textContent = "Reading the photo.";
     /* The picker waits until the answer arrives. */
     pick.disabled = true;
     fetch("/api/v4/intake/floor-image", { method: "POST",

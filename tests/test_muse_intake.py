@@ -264,7 +264,7 @@ def test_muse_positions_land_in_the_floor_and_the_door_says_muse(monkeypatch):
     muse = res["muse"]
     assert muse["reader"] == "muse" and muse["calls"] >= 1
     assert muse["message"].startswith("From your picture:")
-    assert "Claude" not in muse["message"]
+    assert muse["reader_label"] == "Meta's Muse" and muse["note"] == "Muse read the labels"
     assert any("14 truck doors" in n for n in muse["notes"])
     turned = [f for f in res["fields"] if f["path"] == "turned"]
     assert turned and "left" not in turned[0]["display"] and "right wall" in turned[0]["display"]

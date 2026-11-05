@@ -281,14 +281,27 @@ def example_floor_path(page, base: str) -> None:
     _shot(page, "compare")
 
 
+# A sample answer with every part of a reading: the plan turned, six docks, PACK and the unloading door placed.
+# Narrow aisles at the reading's 0.5 confidence is a row the reader was unsure of.
+FULL_READING = {"turned": "left_to_bottom", "n_aisles": 8, "bays_per_side": 14, "n_cross_aisles": 0, "n_docks": 6,
+                "dock_at": [0.48, 0.58, 0.68, 0.78, 0.88, 0.96], "pack_at": 0.12, "in_wall": "front",
+                "in_at": 0.8, "n_pack_stations": 5, "narrow": False, "confidence": 0.5,
+                "labels_seen": ["Pallet Racks", "Motortruck Dock", "Bench Area"]}
+
+
 def photo_walk(page, base: str) -> None:
     step("the photo door (test mode): plain lines, no 'is this right?' questions; Use this floor simulates")
+    import json
+    from opsr.lab import muse
     saved = {k: os.environ.get(k) for k in ("FLOORLAB_PHOTO_READER", "FLOORLAB_MUSE")}
-    os.environ["FLOORLAB_PHOTO_READER"] = "claude-sonnet"
+    saved_mock = muse._SHARED_MOCK
+    os.environ["FLOORLAB_PHOTO_READER"] = "muse"
     os.environ["FLOORLAB_MUSE"] = "mock"
     sketch = OUT / "sketch_photo.png"
     sketch.write_bytes(PNG + bytes([3]))
     try:
+        # The studio runs in this process: its mock Muse gives FULL_READING as the stored sample answer.
+        muse._SHARED_MOCK = muse.MockMuse(replies=dict(muse.MOCK_REPLIES, floor_reader=[json.dumps(FULL_READING)]))
         page.goto("about:blank")
         page.goto(base + "#owner")
         page.wait_for_selector("[data-check-group]", timeout=WAIT)
@@ -298,6 +311,7 @@ def photo_walk(page, base: str) -> None:
         page.wait_for_selector("#door-photo-read", timeout=60000)
         page.wait_for_selector(".door-photo .le-root", timeout=WAIT)
         check(page.locator("#owner-confirm-card").count() == 0, "no card after a reading")
+        check(page.locator(".door-photo .door-field-row.unsure").count() >= 1, "the reading has a row the reader was unsure of")
         check(page.locator("[data-circle-answer]").count() == 0 and page.locator("#door-photo-confirm").count() == 0,
               "no yes/no questions and no That's my floor")
         check("press Use this floor" in page.locator("#door-photo-next").inner_text(), "one plain line says what to do")
@@ -306,6 +320,7 @@ def photo_walk(page, base: str) -> None:
         page.wait_for_selector("#owner-waiting, #owner-watch-card", timeout=WAIT)
         check("screen=2" in page.evaluate("() => location.hash"), "Use this floor took the owner to step 2")
     finally:
+        muse._SHARED_MOCK = saved_mock
         for k, v in saved.items():
             if v is None:
                 os.environ.pop(k, None)
