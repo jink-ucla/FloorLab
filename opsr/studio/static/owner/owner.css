@@ -1,0 +1,386 @@
+/* Owner shell styles (UI1b), friendly theme: rounded white cards, soft shadows, an icon per step and per card, and
+   one strong coral button for the next press (app.js marks it with data-fl-primary). No rules that only show
+   something on pointer-over; every number shows its unit. Colours and icons come from the tokens in app.css. */
+#owner-root { font-family: var(--fl-font); color: var(--fl-ink); font-size: var(--fl-t-md); line-height: 1.5; max-width: 1240px; margin: 0 auto; }
+#owner-root p { margin: 6px 0; }
+#owner-root a { color: var(--fl-blue); font-weight: 700; }
+
+/* ---- the five steps: a bar that fills up to the step on screen ---- */
+#owner-root .owner-stepper { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+  margin: 8px 0 16px; padding: 14px 10px 12px; background: var(--fl-card); border: 1px solid var(--fl-line);
+  border-radius: 24px; box-shadow: var(--fl-shadow); --fl-fill: 0; }
+#owner-root .owner-stepper::before, #owner-root .owner-stepper::after { content: ""; position: absolute; top: 35px; left: 10%;
+  right: 10%; height: 6px; border-radius: 3px; background: var(--fl-bg-2); }
+#owner-root .owner-stepper::after { background: linear-gradient(90deg, #ffb39a, var(--fl-coral)); transform-origin: 0 50%;
+  transform: scaleX(var(--fl-fill)); }
+#owner-root .owner-stepper:has(.owner-step.active[data-screen="2"]) { --fl-fill: 0.25; }
+#owner-root .owner-stepper:has(.owner-step.active[data-screen="3"]) { --fl-fill: 0.5; }
+#owner-root .owner-stepper:has(.owner-step.active[data-screen="4"]) { --fl-fill: 0.75; }
+#owner-root .owner-stepper:has(.owner-step.active[data-screen="5"]) { --fl-fill: 1; }
+#owner-root .owner-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px;
+  min-width: 0; padding: 0 4px 2px; background: none; border: 0; box-shadow: none; border-radius: 16px; color: var(--fl-ink-2);
+  font: 700 var(--fl-t-sm)/1.25 var(--fl-font); text-align: center; cursor: pointer; }
+#owner-root .owner-step::before { content: ""; width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--fl-card);
+  border: 2px solid var(--fl-line-2); box-shadow: 0 3px 8px rgba(74, 46, 20, 0.08); box-sizing: border-box;
+  transition: transform 0.35s var(--fl-spring), background-color 0.3s, border-color 0.3s; }
+#owner-root .owner-step::after { content: ""; position: absolute; top: 12px; left: 50%; width: 24px; height: 24px; margin-left: -12px;
+  background: var(--fl-ink-2); -webkit-mask: var(--fl-i-warehouse) center / contain no-repeat; mask: var(--fl-i-warehouse) center / contain no-repeat; }
+#owner-root .owner-step[data-screen="2"]::after { -webkit-mask-image: var(--fl-i-clock); mask-image: var(--fl-i-clock); }
+#owner-root .owner-step[data-screen="3"]::after { -webkit-mask-image: var(--fl-i-search); mask-image: var(--fl-i-search); }
+#owner-root .owner-step[data-screen="4"]::after { -webkit-mask-image: var(--fl-i-sparkle); mask-image: var(--fl-i-sparkle); }
+#owner-root .owner-step[data-screen="5"]::after { -webkit-mask-image: var(--fl-i-plan); mask-image: var(--fl-i-plan); }
+#owner-root .owner-step.active { color: var(--fl-ink); }
+#owner-root .owner-step.active::before { background: linear-gradient(180deg, var(--fl-go-a), var(--fl-go-b)); border-color: transparent;
+  box-shadow: 0 8px 18px rgba(192, 58, 18, 0.3), 0 0 0 5px rgba(255, 122, 89, 0.16); transform: scale(1.1); }
+#owner-root .owner-step.active::after { background: #fff; }
+#owner-root .owner-step[data-fl-pos="done"]::before { background: var(--fl-mint-2); border-color: #9fdfc3; }
+#owner-root .owner-step[data-fl-pos="done"]::after { background: var(--fl-mint-deep); }
+#owner-root .owner-step[aria-disabled="true"] { color: var(--fl-ink-3); opacity: 1; }
+#owner-root .owner-step[aria-disabled="true"]::before { background: #f6f0ea; border-style: dashed; box-shadow: none; }
+#owner-root .owner-step[aria-disabled="true"]::after { -webkit-mask-image: var(--fl-i-lock); mask-image: var(--fl-i-lock); background: var(--fl-ink-3); }
+#owner-root .owner-step:active::before { transform: scale(0.92); transition-duration: 0.08s; }
+#owner-root .owner-step:focus-visible { outline: 3px solid #4f8cff; outline-offset: 2px; }
+
+/* ---- notes above the screen ---- */
+#owner-root .owner-ribbon { background: var(--fl-red); color: #fff; padding: 8px 14px; border-radius: 14px; font-size: var(--fl-t-sm); font-weight: 700; margin: 8px 0; }
+#owner-root .owner-example { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 6px 14px 6px 10px;
+  border-radius: 999px; background: var(--fl-sun-2); color: #6b3a05; font-size: var(--fl-t-sm); font-weight: 700; border: 1px solid #f6dc9a; }
+#owner-root .owner-example::before { content: ""; width: 16px; height: 16px; flex: none; background: #9a4a06;
+  -webkit-mask: var(--fl-i-info) center / contain no-repeat; mask: var(--fl-i-info) center / contain no-repeat; }
+#owner-root .owner-disclosure { background: rgba(255, 255, 255, 0.65); border: 1px dashed var(--fl-line-2); padding: 8px 14px;
+  border-radius: 14px; font-size: var(--fl-t-sm); color: var(--fl-ink-2); margin: 6px 0 12px; }
+
+/* ---- cards ---- */
+#owner-root .owner-cards { display: grid; gap: 14px; }
+#owner-root .owner-card { position: relative; background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: 24px;
+  padding: 18px 22px; margin: 0 0 16px; box-shadow: var(--fl-shadow); }
+#owner-root .owner-card h3 { margin: 0 0 10px 0; font: 800 var(--fl-t-lg)/1.25 var(--fl-font-display); letter-spacing: -0.01em; color: var(--fl-ink); }
+#owner-root .owner-card > h3 { position: relative; display: flex; align-items: center; gap: 12px; min-height: 36px; }
+#owner-root .owner-card > h3::before { content: ""; flex: none; width: 36px; height: 36px; border-radius: 12px; background: var(--fl-tile, var(--fl-coral-2)); }
+#owner-root .owner-card > h3::after { content: ""; position: absolute; left: 8px; top: 50%; width: 20px; height: 20px; margin-top: -10px;
+  background: var(--fl-tile-ink, #b23a14); -webkit-mask: var(--fl-icon, var(--fl-i-dot)) center / contain no-repeat;
+  mask: var(--fl-icon, var(--fl-i-dot)) center / contain no-repeat; }
+#owner-root #owner-watch-card { --fl-tile: var(--fl-blue-2); --fl-tile-ink: var(--fl-blue); --fl-icon: var(--fl-i-playtri); }
+#owner-root #owner-better-card { --fl-tile: var(--fl-lilac-2); --fl-tile-ink: #5b4bdb; --fl-icon: var(--fl-i-sparkle); }
+#owner-root #owner-current-card { --fl-tile: var(--fl-coral-2); --fl-tile-ink: #b23a14; --fl-icon: var(--fl-i-list); }
+#owner-root #owner-model-card { --fl-tile: var(--fl-mint-2); --fl-tile-ink: var(--fl-mint-deep); --fl-icon: var(--fl-i-check); }
+#owner-root #owner-model-card:has(.gate-failed), #owner-root #owner-model-card:has(.gate-unchecked) { --fl-tile: var(--fl-red-2); --fl-tile-ink: var(--fl-red); --fl-icon: var(--fl-i-alert); }
+#owner-root #owner-model-card:has(.gate-not_checked), #owner-root #owner-model-card:has(.gate-outofdate) { --fl-tile: var(--fl-amber-2);
+  --fl-tile-ink: #9a4a06; --fl-icon: var(--fl-i-info); }
+#owner-root #owner-model-card:has(.gate-partly_checked) { --fl-tile: var(--fl-amber-2); --fl-tile-ink: #8a4a07; --fl-icon: var(--fl-i-check); }
+#owner-root #owner-views-card { --fl-tile: var(--fl-sun-2); --fl-tile-ink: #9a4a06; --fl-icon: var(--fl-i-eye); }
+#owner-root #owner-waiting { --fl-tile: var(--fl-blue-2); --fl-tile-ink: var(--fl-blue); --fl-icon: var(--fl-i-clock); }
+#owner-root #owner-needs-build { --fl-tile: var(--fl-coral-2); --fl-tile-ink: #b23a14; --fl-icon: var(--fl-i-warehouse); }
+#owner-root #owner-sim-failed, #owner-root #owner-money-stale { --fl-tile: var(--fl-red-2); --fl-tile-ink: var(--fl-red); --fl-icon: var(--fl-i-alert); }
+#owner-root .owner-card:has(> .owner-doors) { --fl-tile: var(--fl-coral-2); --fl-tile-ink: #b23a14; --fl-icon: var(--fl-i-pencil); }
+#owner-root .owner-card:has(> .owner-check-list) { --fl-tile: var(--fl-mint-2); --fl-tile-ink: var(--fl-mint-deep); --fl-icon: var(--fl-i-list); }
+#owner-root .owner-card:has(> .owner-gallery) { --fl-tile: var(--fl-blue-2); --fl-tile-ink: var(--fl-blue); --fl-icon: var(--fl-i-warehouse); }
+#owner-root #owner-waiting > h3::after { animation: flSpin 2.4s linear infinite; }
+@keyframes flSpin { to { transform: rotate(360deg); } }
+/* step 1: the row with the next press (and any stop with its fixes) sits right under the intro, above the doors */
+#owner-root[data-fl-step="1"] #owner-screen { display: flex; flex-direction: column; }
+#owner-root[data-fl-step="1"] #owner-screen > .owner-controls:last-child { order: 1; margin: 2px 0 16px; padding: 14px 16px; border-radius: 22px;
+  background: var(--fl-card); border: 2px solid var(--fl-coral-2); box-shadow: var(--fl-shadow); }
+#owner-root[data-fl-step="1"] #owner-screen > #owner-door-host { order: 2; }
+#owner-root[data-fl-step="1"] #owner-screen > .owner-card:not(#owner-confirm-card):not(#owner-better-why) { order: 3; }
+#owner-root[data-fl-step="1"] #owner-screen > p { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; margin: 0 0 10px;
+  padding: 5px 14px 5px 10px; border-radius: 999px; background: var(--fl-card); border: 1px solid var(--fl-line); color: var(--fl-ink-2);
+  font-size: var(--fl-t-sm); font-weight: 650; }
+#owner-root[data-fl-step="1"] #owner-screen > p::before { content: ""; width: 16px; height: 16px; background: var(--fl-ink-3);
+  -webkit-mask: var(--fl-i-clock) center / contain no-repeat; mask: var(--fl-i-clock) center / contain no-repeat; }
+#owner-root #owner-build-hint, #owner-root #owner-build-standard { flex: 1 1 260px; }
+
+/* ---- buttons: round, raised, pushed down while pressed and springing back up after ---- */
+#owner-root button { font: 650 var(--fl-t-sm)/1.25 var(--fl-font); color: var(--fl-ink); background: var(--fl-card);
+  border: 1.5px solid var(--fl-line-2); border-radius: 999px; padding: 9px 18px; cursor: pointer;
+  box-shadow: 0 2px 0 rgba(74, 46, 20, 0.1); transition: transform 0.35s var(--fl-spring), box-shadow 0.2s, background-color 0.2s, border-color 0.2s; }
+#owner-root button:active:not(:disabled) { transform: translateY(2px) scale(0.98); box-shadow: none; transition-duration: 0.07s; }
+#owner-root button:focus-visible { outline: 3px solid #4f8cff; outline-offset: 2px; }
+#owner-root button:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+#owner-root .owner-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+#owner-root .owner-controls button { font-size: var(--fl-t-md); }
+
+/* ---- step 1: doors, checklist, example floors ---- */
+#owner-root .owner-check-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+#owner-root .owner-check-list button, #owner-root .owner-check-list .row { position: relative; width: 100%; text-align: left; background: var(--fl-soft);
+  color: var(--fl-ink); border: 1.5px solid var(--fl-line); border-radius: 16px; padding: 10px 12px 10px 46px; font-size: var(--fl-t-sm); font-weight: 600;
+  box-shadow: none; min-height: 46px; }
+#owner-root .owner-check-list button::before { content: ""; position: absolute; left: 12px; top: 50%; width: 24px; height: 24px; margin-top: -12px;
+  border-radius: 50%; border: 2px dashed var(--fl-line-2); box-sizing: border-box; background: #fff; }
+#owner-root .owner-check-list button[data-fl-state="done"] { background: #f0fbf6; border-color: #bfe9d6; }
+#owner-root .owner-check-list button[data-fl-state="done"]::before { border: 0; background: var(--fl-mint); }
+#owner-root .owner-check-list button[data-fl-state="done"]::after { content: ""; position: absolute; left: 16px; top: 50%; width: 16px; height: 16px;
+  margin-top: -8px; background: #fff; -webkit-mask: var(--fl-i-check) center / contain no-repeat; mask: var(--fl-i-check) center / contain no-repeat; }
+#owner-root .owner-check-list button[data-fl-state="done"][data-fl-fresh]::after { animation: flDraw 0.5s 0.1s ease-out both; }
+#owner-root .owner-check-list button[data-fl-state="done"][data-fl-fresh]::before { animation: flPopIn 0.45s var(--fl-spring) both; }
+#owner-root .owner-check-list button.amber-check::before, #owner-root .owner-check-list button[data-fl-state="check"]::before {
+  border: 0; background: var(--fl-sun); }
+#owner-root .owner-check-list button[data-fl-state="check"]::after { content: ""; position: absolute; left: 16px; top: 50%; width: 16px; height: 16px;
+  margin-top: -8px; background: #6b3a05; -webkit-mask: var(--fl-i-alert) center / contain no-repeat; mask: var(--fl-i-alert) center / contain no-repeat; }
+#owner-root .owner-door-msg { font-size: var(--fl-t-sm); color: var(--fl-ink-2); margin: 4px 4px 2px 12px; }
+#owner-root .owner-door-msg p { margin: 2px 0; }
+@keyframes flDraw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes flPopIn { 0% { transform: scale(0.4); } 100% { transform: scale(1); } }
+#owner-root .owner-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+#owner-root .owner-door { position: relative; display: flex; flex-direction: column; gap: 10px; justify-content: space-between;
+  background: var(--fl-soft); border: 1.5px solid var(--fl-line); border-radius: 18px; padding: 56px 14px 14px; font-size: var(--fl-t-sm); font-weight: 700; }
+#owner-root .owner-door::before { content: ""; position: absolute; left: 14px; top: 12px; width: 36px; height: 36px; border-radius: 12px; background: var(--fl-coral-2); }
+#owner-root .owner-door::after { content: ""; position: absolute; left: 22px; top: 20px; width: 20px; height: 20px; background: #b23a14;
+  -webkit-mask: var(--fl-i-list) center / contain no-repeat; mask: var(--fl-i-list) center / contain no-repeat; }
+#owner-root .owner-door[data-door="photo"]::after { -webkit-mask-image: var(--fl-i-camera); mask-image: var(--fl-i-camera); }
+#owner-root .owner-door[data-door="layout"]::after { -webkit-mask-image: var(--fl-i-pencil); mask-image: var(--fl-i-pencil); }
+#owner-root .owner-door[data-door="orders"]::after { -webkit-mask-image: var(--fl-i-file); mask-image: var(--fl-i-file); }
+#owner-root .owner-door[data-door="words"]::after { -webkit-mask-image: var(--fl-i-chat); mask-image: var(--fl-i-chat); }
+#owner-root .owner-door[data-door="photo"]::before { background: var(--fl-blue-2); }
+#owner-root .owner-door[data-door="photo"]::after { background: var(--fl-blue); }
+#owner-root .owner-door[data-door="layout"]::before { background: var(--fl-mint-2); }
+#owner-root .owner-door[data-door="layout"]::after { background: var(--fl-mint-deep); }
+#owner-root .owner-door[data-door="orders"]::before { background: var(--fl-sun-2); }
+#owner-root .owner-door[data-door="orders"]::after { background: #9a4a06; }
+#owner-root .owner-door[data-door="words"]::before { background: var(--fl-lilac-2); }
+#owner-root .owner-door[data-door="words"]::after { background: #5b4bdb; }
+#owner-root .owner-door button { align-self: flex-start; }
+#owner-root .owner-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+#owner-root .owner-tile { background: var(--fl-soft); border: 1.5px solid var(--fl-line); border-radius: 18px; padding: 12px 14px; font-size: var(--fl-t-sm); font-weight: 700; }
+#owner-root .owner-tile .owner-controls { margin: 10px 0 0; }
+
+/* ---- the model check badge: a check that draws itself when the check passes ---- */
+#owner-root .gate-badge { position: relative; display: inline-flex; align-items: center; padding: 5px 15px 5px 36px; border-radius: 999px;
+  font-size: var(--fl-t-sm); font-weight: 800; line-height: 1.3; }
+#owner-root .gate-badge::before { content: ""; position: absolute; left: 6px; top: 50%; width: 22px; height: 22px; margin-top: -11px;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.24); }
+#owner-root .gate-badge::after { content: ""; position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; margin-top: -7px; background: #fff;
+  -webkit-mask: var(--fl-i-dot) center / contain no-repeat; mask: var(--fl-i-dot) center / contain no-repeat; }
+#owner-root .gate-checked { background: var(--fl-mint-deep); color: #fff; }
+#owner-root .gate-checked::after, #owner-root .gate-partly_checked::after { -webkit-mask-image: var(--fl-i-check); mask-image: var(--fl-i-check); }
+#owner-root .gate-checked[data-fl-fresh]::after, #owner-root .gate-partly_checked[data-fl-fresh]::after { animation: flDraw 0.55s 0.15s ease-out both; }
+#owner-root .gate-checked[data-fl-fresh]::before, #owner-root .gate-partly_checked[data-fl-fresh]::before { animation: flPopIn 0.45s var(--fl-spring) both; }
+#owner-root .gate-partly_checked { background: #8a4a07; color: #fff; }
+#owner-root .gate-not_checked { background: #5d5975; color: #fff; }
+#owner-root .gate-not_checked::after { -webkit-mask-image: var(--fl-i-info); mask-image: var(--fl-i-info); }
+#owner-root .gate-failed, #owner-root .gate-unchecked { background: var(--fl-red); color: #fff; }
+#owner-root .gate-failed::after, #owner-root .gate-unchecked::after { -webkit-mask-image: var(--fl-i-alert); mask-image: var(--fl-i-alert); }
+#owner-root .gate-failed[data-fl-fresh] { animation: flNudgeX 0.5s ease-in-out 0.1s; }
+@keyframes flNudgeX { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+#owner-root .gate-outofdate { background: #6b6358; color: #fff; }
+#owner-root .owner-cal-line { display: inline-block; margin: 4px 6px 4px 0; padding: 5px 12px; border-radius: 12px; background: var(--fl-soft);
+  border: 1px solid var(--fl-line); font-size: var(--fl-t-sm); font-variant-numeric: tabular-nums; }
+#owner-root #owner-model-card:has(.gate-failed) #owner-cal-sentence, #owner-root #owner-model-card:has(.gate-unchecked) #owner-cal-sentence { color: var(--fl-red); font-weight: 700; }
+/* the best the day did: said calmly, in the ink of the page, not in the failure red */
+#owner-root #owner-closest { display: block; margin-top: 6px; color: var(--fl-ink-2); font-weight: 600; }
+#owner-root #owner-cal-noted { display: block; border-radius: 12px; line-height: 1.45; }
+#owner-root .owner-cal-sized { display: block; border-radius: 12px; line-height: 1.45; }
+#owner-root #owner-aside-note, #owner-root #owner-aside-finish { color: var(--fl-ink-2); font-size: var(--fl-t-sm); margin: 6px 0; }
+
+/* ---- the card's own fixes: the items question, the editor, the unchecked way on ---- */
+#owner-root #owner-pick-items, #owner-root .owner-fix-card, #owner-root #owner-unchecked:not(.owner-controls) {
+  margin: 10px 0; padding: 12px 14px; border: 1.5px solid var(--fl-line-2); border-radius: 16px; background: var(--fl-soft); }
+#owner-root #owner-pick-items p { margin: 0 0 8px 0; font-weight: 700; }
+#owner-root #owner-pick-items #owner-pick-items-msg { font-weight: 600; color: var(--fl-ink-2); margin: 8px 0 0 0; }
+#owner-root .owner-pick-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#owner-root .owner-pick-row button, #owner-root .owner-fix-row button, #owner-root .owner-fix-card .owner-controls button { padding: 9px 18px; font-size: var(--fl-t-md); }
+#owner-root .owner-pick-row input, #owner-root .owner-fix-field input { font: var(--fl-t-md) var(--fl-font); padding: 8px 12px; width: 120px; max-width: 100%;
+  background: #fff; color: var(--fl-ink); border: 1.5px solid var(--fl-line-2); border-radius: 12px; }
+#owner-root .owner-pick-row input:focus-visible, #owner-root .owner-fix-field input:focus-visible { outline: 3px solid #4f8cff; outline-offset: 1px; border-color: #4f8cff; }
+#owner-root .owner-pick-field { font-size: var(--fl-t-sm); color: var(--fl-ink-2); }
+#owner-root .owner-fix-card h4 { margin: 0 0 8px 0; font-size: var(--fl-t-md); }
+#owner-root .owner-fix-field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+#owner-root .owner-fix-field label { font-weight: 650; font-size: var(--fl-t-sm); }
+#owner-root .owner-fix-field input { width: 220px; }
+#owner-root .owner-fix-check { min-height: 0; }
+#owner-root .owner-fix-check .owner-note { margin: 4px 0; color: var(--fl-ink-2); font-size: var(--fl-t-sm); }
+#owner-root .owner-fix-check .owner-problem { margin: 6px 0; padding: 10px 12px; border: 1.5px solid #f2b3ad; background: var(--fl-red-2); border-radius: 12px; }
+#owner-root .owner-fix-check .owner-problem p { margin: 0 0 6px 0; color: var(--fl-red); font-weight: 700; font-size: var(--fl-t-sm); }
+#owner-root .owner-fix-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+#owner-root #owner-unchecked:not(.owner-controls) p { margin: 0 0 8px 0; }
+#owner-root #owner-better-why { margin: 0 0 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--fl-amber-2); border: 1.5px solid #f2c27a; font-weight: 650; }
+#owner-root #owner-door-cancel-slot .owner-controls { margin: 4px 0 8px 0; }
+@media (max-width: 480px) {
+  #owner-root .owner-fix-field input { width: 100%; }
+  #owner-root .owner-pick-row input { width: 96px; }
+}
+
+/* ---- controls and the day stage ---- */
+#owner-root .owner-controls button { padding: 9px 18px; }
+#owner-root .owner-views { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+#owner-root .owner-view-tab { background: var(--fl-soft); }
+#owner-root .owner-stage { min-height: 240px; max-width: 1080px; margin: 0 auto; background: var(--fl-soft); border: 1px solid var(--fl-line-2); border-radius: 18px; overflow: hidden; }
+#owner-root .owner-stage canvas { border-radius: 17px; }
+#owner-root .owner-stage-missing { background: #ece6df; color: var(--fl-ink); padding: 60px 20px; text-align: center; font-size: var(--fl-t-md); border-radius: 18px; }
+#owner-root table.owner-lines { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--fl-t-sm); }
+#owner-root table.owner-lines td, #owner-root table.owner-lines th { border: 0; border-bottom: 1px solid var(--fl-line); padding: 10px 8px;
+  text-align: left; vertical-align: middle; }
+#owner-root table.owner-lines tr:last-child td { border-bottom: 0; }
+#owner-root table.owner-lines td:first-child { font-weight: 750; color: var(--fl-ink); width: 26%; }
+#owner-root table.owner-lines label { display: inline-flex; align-items: center; gap: 7px; margin-left: 4px; padding: 4px 12px 4px 6px;
+  border-radius: 999px; background: var(--fl-soft); border: 1.5px solid var(--fl-line); font-size: var(--fl-t-sm); font-weight: 650; cursor: pointer; }
+#owner-root table.owner-lines label:has(input:checked) { background: var(--fl-mint-2); border-color: #9fdfc3; color: var(--fl-mint-deep); }
+#owner-root table.owner-lines select { font: 600 var(--fl-t-sm) var(--fl-font); color: var(--fl-ink); background: #fff; border: 1.5px solid var(--fl-line-2);
+  border-radius: 12px; padding: 6px 10px; max-width: 100%; }
+#owner-root input[type="checkbox"] { appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border-radius: 7px;
+  border: 2px solid var(--fl-line-2); background: #fff center / 15px no-repeat; cursor: pointer; vertical-align: middle;
+  transition: background-color 0.2s, border-color 0.2s; }
+#owner-root input[type="checkbox"]:checked { background-color: var(--fl-mint); border-color: var(--fl-mint); background-image: var(--fl-c-check-white); }
+#owner-root input[type="checkbox"]:checked:not([data-fl-static]) { animation: flPopIn 0.4s var(--fl-spring); }
+#owner-root input[type="checkbox"]:focus-visible { outline: 3px solid #4f8cff; outline-offset: 2px; }
+#owner-root .amber-check { color: #8a4a07; font-weight: bold; }
+#owner-root .muted { color: var(--fl-ink-3); }
+#owner-root .owner-badge { font-size: var(--fl-t-xs); color: var(--fl-ink-3); background: var(--fl-soft); border: 1px solid var(--fl-line);
+  border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+
+/* Control bar under every owner-screen stage (LAY1): play/pause, a draggable day timeline, speeds, skip. */
+#owner-root .owner-bar { background: var(--fl-card); border: 1px solid var(--fl-line); border-radius: 18px; padding: 8px 14px 10px;
+  margin: 10px 0; font-size: var(--fl-t-sm); box-shadow: var(--fl-shadow); }
+#owner-root .owner-bar-row { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; }
+#owner-root .owner-bar-row2 { margin-top: 4px; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+#owner-root .owner-bar-play { min-width: 112px; font-size: var(--fl-t-md); font-weight: 800; padding: 10px 18px; background: var(--fl-blue); color: #fff;
+  border: 0; border-radius: 999px; box-shadow: 0 6px 14px rgba(47, 111, 228, 0.3), inset 0 -3px 0 rgba(0, 0, 0, 0.14); }
+#owner-root .owner-bar-play:disabled { opacity: 0.6; }
+#owner-root .owner-bar-track { position: relative; flex: 1 1 auto; min-width: 140px; height: 64px; margin-top: 14px; cursor: pointer; touch-action: none; user-select: none; }
+#owner-root .owner-bar-track:focus-visible { outline: 3px solid #4f8cff; outline-offset: 3px; border-radius: 6px; }
+#owner-root .owner-bar-line { position: absolute; left: 0; right: 0; top: 24px; height: 10px; background: #f1e6da; border-radius: 5px; }
+#owner-root .owner-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #8dbbff, var(--fl-blue)); border-radius: 5px; }
+#owner-root .owner-bar-handle { position: absolute; top: -5px; left: 0; width: 20px; height: 20px; margin-left: -10px; background: #fff;
+  border: 3px solid var(--fl-blue); border-radius: 50%; box-sizing: border-box; box-shadow: 0 2px 6px rgba(38, 35, 58, 0.25); }
+#owner-root .owner-bar-tick { position: absolute; top: 24px; width: 0; }
+#owner-root .owner-bar-tick i { position: absolute; left: 0; top: 10px; width: 1px; height: 6px; background: #c9b9a8; }
+#owner-root .owner-bar-tick b { position: absolute; left: 0; top: 18px; transform: translateX(-50%); font-weight: 600; font-size: var(--fl-t-xs); color: var(--fl-ink-3); white-space: nowrap; }
+#owner-root .owner-bar-truck { position: absolute; top: 0; width: 0; }
+#owner-root .owner-bar-truck i { position: absolute; left: -1.5px; top: 12px; width: 3px; height: 22px; background: #e38b12; border-radius: 2px; }
+#owner-root .owner-bar-truck b { position: absolute; left: 0; top: -2px; transform: translateX(-50%); font-weight: 700; font-size: var(--fl-t-xs); color: #8a4a07; white-space: nowrap; }
+#owner-root .owner-bar-truck.alt b { top: -16px; }
+#owner-root .owner-bar-clock { min-width: 88px; text-align: right; font-weight: 800; font-size: var(--fl-t-md); color: var(--fl-ink); font-variant-numeric: tabular-nums; }
+#owner-root .owner-bar-skip { font-size: var(--fl-t-sm); padding: 5px 12px; background: var(--fl-soft); color: var(--fl-ink);
+  border: 1.5px solid var(--fl-line); border-radius: 999px; box-shadow: none; }
+/* the speed slider: a rounded track like the time track, a filled part and a round knob, then what the speed means in words */
+#owner-root .owner-bar-speedbox { display: flex; align-items: center; gap: 12px; flex: 1 1 360px; min-width: 0; max-width: 560px; }
+#owner-root .owner-bar-speedlead { font-weight: 800; font-size: var(--fl-t-sm); color: var(--fl-ink); }
+#owner-root .owner-bar-speedlabel { min-width: 11.5em; font-weight: 700; font-size: var(--fl-t-sm); color: var(--fl-ink); white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+#owner-root .owner-bar-speedrange { flex: 1 1 140px; min-width: 100px; height: 28px; margin: 0; padding: 0; background: transparent; cursor: pointer;
+  -webkit-appearance: none; appearance: none; touch-action: pan-y; --f: 0.5; }
+#owner-root .owner-bar-speedrange:focus-visible { outline: 3px solid #4f8cff; outline-offset: 3px; border-radius: 6px; }
+#owner-root .owner-bar-speedrange::-webkit-slider-runnable-track { height: 10px; border-radius: 5px;
+  background: linear-gradient(90deg, #8dbbff, var(--fl-blue)) 0 0 / calc(10px + (100% - 20px) * var(--f)) 100% no-repeat, #f1e6da; }
+#owner-root .owner-bar-speedrange::-moz-range-track { height: 10px; border-radius: 5px; background: #f1e6da; }
+#owner-root .owner-bar-speedrange::-moz-range-progress { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #8dbbff, var(--fl-blue)); }
+#owner-root .owner-bar-speedrange::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -5px; background: #fff;
+  border: 3px solid var(--fl-blue); border-radius: 50%; box-sizing: border-box; box-shadow: 0 2px 6px rgba(38, 35, 58, 0.25); }
+#owner-root .owner-bar-speedrange::-moz-range-thumb { width: 20px; height: 20px; background: #fff; border: 3px solid var(--fl-blue); border-radius: 50%;
+  box-sizing: border-box; box-shadow: 0 2px 6px rgba(38, 35, 58, 0.25); }
+@media (max-width: 640px) {
+  #owner-root .owner-bar-row { flex-wrap: wrap; }
+  #owner-root .owner-bar-track { order: 3; flex-basis: 100%; }
+  #owner-root .owner-bar-speedbox { flex: 1 1 100%; flex-wrap: wrap; gap: 4px 10px; max-width: none; }
+  #owner-root .owner-bar-speedrange { flex: 1 1 0; }
+  #owner-root .owner-bar-speedlabel { flex: 1 1 100%; min-width: 0; order: 3; }
+}
+/* FLOW1: the "Is this your floor?" card, the waiting card and the Make it better card. No rules that only show on pointer-over. */
+#owner-root .owner-confirm { border: 2px solid #9fdfc3; box-shadow: 0 0 0 6px rgba(47, 191, 134, 0.1), var(--fl-shadow); --fl-tile: var(--fl-mint-2);
+  --fl-tile-ink: var(--fl-mint-deep); --fl-icon: var(--fl-i-check); }
+#owner-root .owner-confirm[data-fl-fresh] > h3::after { animation: flDraw 0.55s 0.2s ease-out both; }
+#owner-root .owner-confirm:focus-visible, #owner-root .owner-card:focus-visible { outline: 3px solid #4f8cff; outline-offset: 3px; }
+#owner-root .owner-confirm h4 { margin: 14px 0 6px 0; font-size: var(--fl-t-md); }
+#owner-root #owner-confirm-draw svg, #owner-root #owner-wait-floor svg { max-width: 560px; height: auto; display: block; border-radius: 14px; }
+#owner-root #owner-confirm-assume { margin: 4px 0; padding-left: 0; list-style: none; font-size: var(--fl-t-sm); display: grid; gap: 6px; }
+#owner-root #owner-confirm-assume li { padding: 7px 12px; background: var(--fl-soft); border: 1px solid var(--fl-line); border-radius: 14px; }
+#owner-root #owner-wait-bar { width: 100%; max-width: 560px; height: 14px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 7px;
+  background: var(--fl-bg-2); overflow: hidden; }
+#owner-root #owner-wait-bar::-webkit-progress-bar { background: var(--fl-bg-2); border-radius: 7px; }
+#owner-root #owner-wait-bar::-webkit-progress-value { border-radius: 7px; background: repeating-linear-gradient(-45deg, #ff9f7f 0 10px, var(--fl-coral) 10px 20px);
+  background-size: 28px 28px; animation: flStripes 0.9s linear infinite; }
+#owner-root #owner-wait-bar::-moz-progress-bar { border-radius: 7px; background: var(--fl-coral); }
+@keyframes flStripes { to { background-position: 28px 0; } }
+#owner-root #owner-wait-bar[value="0"]::-webkit-progress-bar { background: repeating-linear-gradient(-45deg, #ffe1d6 0 10px, #fff3ec 10px 20px);
+  background-size: 28px 28px; animation: flStripes 0.9s linear infinite; }
+#owner-root #owner-wait-stage { font-weight: 700; }
+/* the waiting card: a little picker pushes a cart back and forth while the day is simulated (app.js adds it) */
+#owner-root .fl-busy { position: relative; height: 62px; max-width: 560px; margin: 4px 0 12px; border-radius: 16px; background: var(--fl-soft);
+  border: 1px solid var(--fl-line); overflow: hidden; container-type: inline-size; }
+#owner-root .fl-busy::before { content: ""; position: absolute; left: 10px; right: 10px; bottom: 9px; height: 2px;
+  background: repeating-linear-gradient(90deg, #e9cdb0 0 10px, transparent 10px 18px); }
+#owner-root .fl-busy-walker { position: absolute; left: 8px; bottom: 9px; width: 62px; height: 52px; animation: flPatrol 5.2s linear infinite; }
+#owner-root .fl-busy-walker svg { display: block; width: 62px; height: 52px; overflow: visible; }
+@keyframes flPatrol { 0% { transform: translateX(0) scaleX(1); } 47% { transform: translateX(calc(100cqw - 82px)) scaleX(1); }
+  50% { transform: translateX(calc(100cqw - 82px)) scaleX(-1); } 97% { transform: translateX(0) scaleX(-1); } 100% { transform: translateX(0) scaleX(1); } }
+#owner-root #owner-door-note { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin: 0 0 10px; border-radius: 16px;
+  background: var(--fl-blue-2); border: 1px solid #c4d6fb; color: #1d3f8f; font-size: var(--fl-t-sm); font-weight: 700; }
+#owner-root #owner-door-note::before { content: ""; width: 20px; height: 20px; flex: none; background: var(--fl-blue);
+  -webkit-mask: var(--fl-i-info) center / contain no-repeat; mask: var(--fl-i-info) center / contain no-repeat; }
+#owner-root #owner-better-prompt:empty { display: none; }
+#owner-root #owner-better-prompt { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; color: #5b4bdb; background: var(--fl-lilac-2);
+  border-radius: 999px; padding: 6px 16px; animation: flBounceIn 0.6s var(--fl-spring) both; }
+@keyframes flBounceIn { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+#owner-root [data-better-goal] { background: #fbfaff; border-color: #d4ccfb; }
+#owner-root [data-better-goal][aria-pressed="true"] { background: var(--fl-lilac-2); border-color: var(--fl-lilac); color: #3f31b8; font-weight: 800; }
+#owner-root #owner-better-blocked { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 10px 14px; border-radius: 16px;
+  background: var(--fl-amber-2); color: #6b3a05; font-weight: 800; }
+#owner-root #owner-better-blocked::before { content: ""; width: 20px; height: 20px; flex: none; background: #9a4a06;
+  -webkit-mask: var(--fl-i-alert) center / contain no-repeat; mask: var(--fl-i-alert) center / contain no-repeat; }
+#owner-root #owner-better-blocked ~ .owner-controls:not(#owner-better-goals) { margin: 4px 0 8px 16px; padding-left: 14px; border-left: 3px solid #f2c27a; }
+#owner-root #owner-better-picked { font-weight: 700; color: #3f31b8; }
+/* EASY1: every dead end has its press. Real buttons in real flow, no rules that only show on pointer-over. */
+#owner-root .owner-blocker-line { margin: 8px 0 0 16px; padding-left: 14px; border-left: 3px solid #f2c27a; font-weight: 650; }
+#owner-root #owner-blocked { display: flex; align-items: center; gap: 10px; padding: 12px 16px; margin: 0 0 4px; border-radius: 18px;
+  background: var(--fl-amber-2); border: 1px solid #f2d39a; color: #6b3a05; font-weight: 800; }
+#owner-root #owner-blocked::before { content: ""; width: 22px; height: 22px; flex: none; background: #9a4a06;
+  -webkit-mask: var(--fl-i-lock) center / contain no-repeat; mask: var(--fl-i-lock) center / contain no-repeat; }
+#owner-root #owner-blocked-acts, #owner-root #owner-go-on { margin: 6px 0 14px 0; align-items: center; }
+#owner-root #owner-go-on { padding: 10px 14px; border-radius: 18px; background: var(--fl-mint-2); border: 1px solid #9fdfc3; color: var(--fl-mint-deep); font-weight: 800; }
+#owner-root .owner-fit-fixes { margin: 6px 0; }
+#owner-root .owner-recheck-status:empty { display: none; }
+#owner-root #owner-door-note { margin: 4px 0 8px 0; }
+#owner-root #owner-current-go-slot:empty, #owner-root #owner-confirm-all-slot:empty { display: none; }
+#owner-root #owner-current-go-slot { margin: -6px 0 16px; }
+#owner-root .owner-line-change { margin-left: 6px; font-size: var(--fl-t-sm); padding: 3px 12px; }
+#owner-root #owner-confirm-assume button { margin-left: 6px; font-size: var(--fl-t-sm); padding: 3px 12px; }
+#owner-root #owner-build-error, #owner-root #owner-sim-error { color: var(--fl-red); font-weight: 700; }
+#owner-root #owner-sim-failed, #owner-root #owner-stale { border: 2px solid #f1b8b0; }
+#owner-root #owner-stale { border-color: #f2d39a; --fl-tile: var(--fl-amber-2); --fl-tile-ink: #9a4a06; --fl-icon: var(--fl-i-info); }
+
+/* ---- a problem with a fix, said at the top of the screen (app.js adds it; its press goes to the fix) ---- */
+#owner-root .fl-heads-up { display: flex; align-items: center; gap: 14px; margin: 0 0 14px; padding: 14px 16px; border-radius: 20px;
+  background: #fff3f0; border: 2px solid #f4b3a6; box-shadow: var(--fl-shadow); animation: flBounceIn 0.5s var(--fl-spring) both; }
+#owner-root .fl-heads-up[data-fl-seen] { animation: none; }
+#owner-root .fl-heads-up-ico { position: relative; flex: none; width: 40px; height: 40px; border-radius: 14px; background: var(--fl-red); }
+#owner-root .fl-heads-up-ico::after { content: ""; position: absolute; inset: 9px; background: #fff;
+  -webkit-mask: var(--fl-i-alert) center / contain no-repeat; mask: var(--fl-i-alert) center / contain no-repeat; }
+#owner-root .fl-heads-up-text { flex: 1 1 auto; min-width: 0; }
+#owner-root .fl-heads-up-text b { display: block; font-size: var(--fl-t-md); color: #8f1f1f; }
+#owner-root .fl-heads-up-text .fl-heads-up-body { display: block; font-size: var(--fl-t-sm); color: var(--fl-ink-2); }
+#owner-root .fl-heads-up-text .gate-badge { margin-bottom: 6px; }
+#owner-root .fl-heads-up-why { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+#owner-root .fl-heads-up-why i { font-style: normal; font-size: var(--fl-t-sm); font-weight: 700; padding: 3px 10px; border-radius: 10px; background: #fff;
+  border: 1px solid #f4b3a6; color: #8f1f1f; font-variant-numeric: tabular-nums; }
+#owner-root .fl-heads-up button { flex: none; }
+
+/* ---- the one press that moves the owner on: the strongest look on the screen ---- */
+#owner-root button[data-fl-primary], #owner-root .owner-controls button[data-fl-primary] { position: relative; color: #fff; font-weight: 800; font-size: var(--fl-t-md); padding: 12px 46px 12px 24px;
+  border-color: transparent;
+  background: var(--fl-c-arrow-white) right 18px center / 16px no-repeat, linear-gradient(180deg, var(--fl-go-a), var(--fl-go-b));
+  box-shadow: var(--fl-shadow-go); }
+#owner-root button[data-fl-primary]::after { content: ""; position: absolute; inset: -6px; border-radius: inherit;
+  border: 2px solid var(--fl-coral); opacity: 0; pointer-events: none; animation: flRing 1.9s ease-out 0.5s 3; }
+@keyframes flRing { 0% { opacity: 0.75; transform: scale(0.97); } 100% { opacity: 0; transform: scale(1.12); } }
+/* ---- a screen arrives: its cards fade in one after another (only when the step changes) ---- */
+#owner-root[data-fl-enter] #owner-screen > * { animation: flFade 0.42s ease-out both; }
+#owner-root[data-fl-enter] #owner-screen > *:nth-child(2) { animation-delay: 0.06s; }
+#owner-root[data-fl-enter] #owner-screen > *:nth-child(3) { animation-delay: 0.12s; }
+#owner-root[data-fl-enter] #owner-screen > *:nth-child(4) { animation-delay: 0.18s; }
+#owner-root[data-fl-enter] #owner-screen > *:nth-child(n+5) { animation-delay: 0.22s; }
+@keyframes flFade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 700px) {
+  #owner-root .owner-stepper { padding: 12px 4px 10px; gap: 2px; border-radius: 20px; }
+  #owner-root .owner-stepper::before, #owner-root .owner-stepper::after { top: 29px; }
+  #owner-root .owner-step { font-size: var(--fl-t-xs); gap: 6px; padding: 0 1px; }
+  #owner-root .owner-step::before { width: 36px; height: 36px; }
+  #owner-root .owner-step::after { top: 8px; width: 20px; height: 20px; margin-left: -10px; }
+  #owner-root .owner-card { padding: 14px 14px; border-radius: 20px; }
+  #owner-root .owner-card h3 { font-size: var(--fl-t-md); }
+  #owner-root .fl-heads-up { flex-wrap: wrap; }
+  #owner-root table.owner-lines td:first-child { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #owner-root *, #owner-root *::before, #owner-root *::after { animation: none !important; transition: none !important; }
+}

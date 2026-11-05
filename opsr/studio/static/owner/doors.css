@@ -1,0 +1,108 @@
+/* Intake door styles (UI2), friendly theme. Plain labels, 14px minimum, no rules that only show on pointer-over. */
+#owner-root .door-questions, #owner-root .door-photo,
+#owner-root .door-orders, #owner-root .door-words {
+  background: var(--fl-soft); border: 1.5px solid var(--fl-line); border-radius: 20px;
+  padding: 16px 18px; margin: 8px 0; font-size: 14px; color: var(--fl-ink);
+}
+#owner-root .door-questions h3, #owner-root .door-photo h3,
+#owner-root .door-orders h3, #owner-root .door-words h3 { font: 800 var(--fl-t-lg)/1.25 var(--fl-font-display); margin: 0 0 10px 0; }
+#owner-root .door-questions h4, #owner-root .door-mapping h4,
+#owner-root .door-facts h4, #owner-root .door-understood h4 { font-size: var(--fl-t-md); margin: 12px 0 6px 0; }
+#owner-root .door-note { color: var(--fl-ink-2); font-size: 14px; }
+#owner-root .door-q { margin: 10px 0; }
+#owner-root .door-q p { margin: 4px 0; font-size: 14px; }
+#owner-root .door-field { display: block; margin: 8px 0; font-size: 14px; }
+#owner-root .door-field span { display: block; margin-bottom: 4px; font-weight: 650; }
+#owner-root .door-field input, #owner-root .door-field select,
+#owner-root .door-orders select, #owner-root .door-text {
+  font: var(--fl-t-md) var(--fl-font); padding: 8px 12px; min-width: 200px; max-width: 100%;
+  background: #fff; color: var(--fl-ink); border: 1.5px solid var(--fl-line-2); border-radius: 12px;
+}
+#owner-root .door-field input:focus-visible, #owner-root .door-field select:focus-visible,
+#owner-root .door-text:focus-visible, #owner-root .door-orders select:focus-visible { outline: 3px solid #4f8cff; outline-offset: 1px; border-color: #4f8cff; }
+#owner-root .door-text { width: 100%; min-height: 110px; }
+#owner-root .door-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; align-items: center; }
+#owner-root .door-row button, #owner-root .door-orders button,
+#owner-root .door-photo button, #owner-root .door-words button,
+#owner-root .door-questions button {
+  font-size: 14px; padding: 9px 18px; background: var(--fl-card); color: var(--fl-ink);
+  border: 1.5px solid var(--fl-line-2); border-radius: 999px;
+}
+#owner-root .door-row button[data-fl-primary], #owner-root .door-questions button[data-fl-primary] { color: #fff; border-color: transparent;
+  background: var(--fl-c-arrow-white) right 18px center / 16px no-repeat, linear-gradient(180deg, var(--fl-go-a), var(--fl-go-b)); font-size: var(--fl-t-md);
+  font-weight: 800; padding: 11px 46px 11px 22px; box-shadow: var(--fl-shadow-go); }
+#owner-root .door-questions button:disabled, #owner-root .door-photo button:disabled { opacity: 0.5; }
+#owner-root .door-out { margin-top: 8px; font-weight: 650; }
+#owner-root .door-check:empty { display: none; }
+#owner-root .door-ordersnote { margin: 4px 0; }
+#owner-root .door-pick-items { margin: 10px 0; padding: 12px 14px; border: 1.5px solid var(--fl-line-2); border-radius: 16px; background: #fff; }
+#owner-root .door-pick-items p { margin: 0 0 6px 0; font-weight: 700; font-size: 14px; }
+#owner-root .door-pick-items .door-field { margin: 0; }
+#owner-root .door-pick-items .door-field input { min-width: 0; width: 110px; }
+#owner-root .door-stopwatch-value { font-size: 14px; color: var(--fl-mint-deep); font-weight: 700; }
+#owner-root .door-floorcheck { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0; }
+#owner-root .door-photo-left img.photo-img { width: 100%; border: 1px solid var(--fl-line); border-radius: 14px; }
+#owner-root .door-model { position: relative; background: var(--fl-soft); border: 1px solid var(--fl-line-2); border-radius: 14px; padding: 4px; }
+#owner-root .door-model-svg { display: block; width: 100%; }
+#owner-root .door-overlay { position: absolute; inset: 0; }
+#owner-root .door-circle {
+  display: inline-block; min-width: 22px; height: 22px; line-height: 22px; text-align: center;
+  background: #b45309; color: #fff; border-radius: 50%; font-size: 14px; font-weight: bold;
+  margin-left: 6px; padding: 0 4px;
+}
+#owner-root .door-overlay .door-circle { position: absolute; margin: 0; }
+#owner-root .door-fields { display: grid; gap: 8px; margin: 8px 0; }
+#owner-root .door-field-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+#owner-root .door-field-row.amber { border: 1.5px solid #f2c27a; background: var(--fl-amber-2); border-radius: 12px; padding: 8px; }
+#owner-root .door-field-row.answered { border-color: #9fdfc3; background: var(--fl-mint-2); }
+#owner-root .door-field-row input[type="range"].door-count { min-width: 160px; accent-color: var(--fl-coral); }
+#owner-root .door-qtext { color: #8a4a07; font-size: 14px; font-weight: 650; }
+#owner-root .door-mapping { display: grid; gap: 8px; margin: 8px 0; }
+#owner-root .door-facts { margin: 8px 0; }
+#owner-root .door-fact { font-size: 14px; margin: 4px 0; }
+#owner-root .door-notimes { font-size: 14px; color: #8a4a07; }
+#owner-root .door-understood { margin: 8px 0; border: 1.5px solid var(--fl-line); background: #fff; border-radius: 14px; padding: 10px 12px; }
+#owner-root .door-understood ul { margin: 6px 0; padding-left: 20px; font-size: 14px; }
+#owner-root .door-clarify { margin: 8px 0; border: 1.5px solid #9dbcf5; background: var(--fl-blue-2); border-radius: 14px; padding: 10px 12px; }
+#owner-root .door-clarify p { font-size: 14px; }
+#owner-root .door-retry textarea { width: 100%; font-size: 14px; }
+/* Floor editor (LAY1): "Edit your floor" with a live top-down drawing. */
+#owner-root .door-layout { background: var(--fl-soft); border: 1.5px solid var(--fl-line); border-radius: 20px; padding: 16px 18px; margin: 8px 0; font-size: 14px; color: var(--fl-ink); }
+#owner-root .door-layout h3 { font: 800 var(--fl-t-lg)/1.25 var(--fl-font-display); margin: 0 0 10px 0; }
+#owner-root .door-edit-host { min-width: 0; }
+#owner-root .le-root h4 { font-size: var(--fl-t-md); margin: 6px 0 8px 0; }
+#owner-root .le-preview { margin: 8px 0; }
+#owner-root .le-preview svg { border-radius: 14px; }
+#owner-root .le-summary { margin: 4px 0 10px 0; font-weight: 650; }
+#owner-root .le-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 18px; }
+#owner-root .le-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 0; }
+#owner-root .le-field > span { flex: 1 0 100%; margin-bottom: 0; font-weight: 650; }
+#owner-root .le-field input[type="number"] { min-width: 0; width: 76px; }
+#owner-root .le-field input[type="range"] { flex: 1 1 120px; min-width: 100px; accent-color: var(--fl-coral); }
+#owner-root .le-field select { min-width: 0; width: 100%; }
+#owner-root .le-field input[type="checkbox"] { width: 22px; height: 22px; }
+#owner-root .le-help, #owner-root .le-range-note { flex: 1 0 100%; color: var(--fl-ink-3); font-size: 14px; }
+#owner-root .le-range-note { flex: 0 0 auto; }
+#owner-root .le-undo:disabled, #owner-root .le-use:disabled { opacity: 0.5; }
+/* Drag to place (LAY2): handles on the drawing, a visible focus ring, touch-safe. */
+#owner-root .le-svg { user-select: none; -webkit-user-select: none; touch-action: none; display: block; }
+#owner-root .le-handle { cursor: grab; touch-action: none; outline: none; }
+#owner-root .le-handle:active, #owner-root .le-handle.le-drag { cursor: grabbing; }
+#owner-root .le-ring { stroke: none; pointer-events: none; }
+#owner-root .le-handle:focus .le-ring, #owner-root .le-handle:focus-visible .le-ring, #owner-root .le-handle.le-drag .le-ring { stroke: #ffffff; stroke-width: 2; }
+#owner-root .le-handle:focus .le-ring { stroke-dasharray: none; }
+#owner-root .le-explain { margin: 4px 0; color: var(--fl-ink-2); }
+#owner-root .le-pack-aisle { color: var(--fl-ink); font-weight: 650; }
+#owner-root .door-photo-read { margin: 8px 0; color: #8a4a07; font-weight: 650; }
+#owner-root .door-photo-read[data-read="yes"] { color: var(--fl-mint-deep); }
+#owner-root .door-photo-left { position: relative; }
+#owner-root .door-floorcheck { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+@media (max-width: 760px) { #owner-root .door-floorcheck { grid-template-columns: 1fr; } }
+/* Every refusal comes with its fix: the sentence under its field, and a press for each way to put it right. */
+#owner-root .door-problem { margin: 8px 0; border: 1.5px solid #f2c27a; background: var(--fl-amber-2); border-radius: 14px; padding: 10px 12px; color: #6b3a05; }
+#owner-root .door-problem p { margin: 0 0 6px 0; font-size: 14px; font-weight: 650; }
+#owner-root .door-problem .door-row { margin: 6px 0 0 0; }
+#owner-root .door-need { margin: 4px 0; color: #8a4a07; font-size: 14px; font-weight: 650; }
+#owner-root .door-moved { margin: 4px 0; font-size: 14px; color: var(--fl-mint-deep); }
+#owner-root .door-load-fixes:empty { display: none; }
+#owner-root .door-ambiguous, #owner-root .door-photo-stuck, #owner-root .door-orders-stuck { margin: 6px 0; }

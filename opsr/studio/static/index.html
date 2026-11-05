@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FloorLab</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/assets/floor.css" onerror="this.remove()">
+<link rel="stylesheet" href="/assets/dc_floor.css" onerror="this.remove()">
+<link rel="stylesheet" href="/lab.css">
+<link rel="stylesheet" href="/assets/story_floor.css" onerror="this.remove()">
+<link rel="stylesheet" href="/owner/owner.css" onerror="this.remove()">
+<link rel="stylesheet" href="/owner/doors.css" onerror="this.remove()">
+<link rel="stylesheet" href="/owner/owner_results.css" onerror="this.remove()">
+<link rel="stylesheet" href="/owner/present.css" onerror="this.remove()">
+<link rel="stylesheet" href="/owner/compare.css" onerror="this.remove()">
+</head>
+<body data-page="hero">
+<header class="topbar">
+  <a class="brand" href="#hero" aria-label="FloorLab home">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30" focusable="false"><rect width="32" height="32" rx="9" fill="#ff7a59"/><path d="M7 25V12.5l5.5 3V12.5l5.5 3V12.5l7 3.6V25z" fill="#fff"/><rect x="13.5" y="19" width="5" height="6" rx="1.4" fill="#ff7a59"/></svg></span>
+    <span class="brand-name">FloorLab</span>
+  </a>
+  <nav class="tabs" aria-label="Main">
+    <a href="#compare" data-tab="compare">Watch an example</a>
+    <a href="#owner" data-tab="owner">Your warehouse</a>
+  </nav>
+</header>
+<p class="sim-note">All results are simulated; no real operations were affected.</p>
+
+<main>
+  <!-- ================= FRONT DOOR ================= -->
+  <section id="tab-hero" class="tab hero" aria-label="FloorLab">
+    <div class="hero-top">
+      <div class="hero-copy">
+        <p class="hero-name"><span class="hero-name-ico" aria-hidden="true"></span>FloorLab</p>
+        <h1 class="hero-title">Try a <span class="hero-hl">better way</span> to run your warehouse floor before you change anything.</h1>
+        <p class="hero-sub" id="hero-sub">Bring your floor, pick what to improve, and Meta&rsquo;s Muse proposes changes only inside that goal. Every change is tested<span id="hero-days-clause" hidden> on <span id="hero-days"></span> simulated test days</span> and shown side by side.</p>
+        <div class="hero-cta">
+          <a id="hero-bring" class="hero-btn hero-btn-main" href="#owner">Bring your floor</a>
+          <a id="hero-watch" class="hero-btn hero-btn-ghost" href="#compare">Watch an example</a>
+        </div>
+      </div>
+      <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+    </div>
+    <div class="hero-stage" id="hero-stage" aria-label="Live example, muted: your way and the way updated by Meta Muse, side by side">
+      <div class="hero-stage-bar">
+        <span class="hero-live"><i></i>Live example<span class="hero-live-more">: one simulated day, on a loop</span></span>
+        <span class="hero-stage-tools"><span id="hero-clock" class="hero-clock"></span><button type="button" id="hero-pause" class="hero-pause" aria-pressed="false">Pause</button></span>
+      </div>
+      <div class="hero-floors">
+        <figure class="hero-floor"><figcaption><span class="hero-sw hero-sw-cur"></span>Your way</figcaption><div id="hero-mount-cur" class="hero-mount"></div></figure>
+        <figure class="hero-floor"><figcaption><span class="hero-sw hero-sw-new"></span>Updated by Meta Muse</figcaption><div id="hero-mount-new" class="hero-mount"></div></figure>
+      </div>
+    </div>
+    <div class="hero-proof" id="hero-proof" aria-label="Results from the shipped examples"><div class="proof-skel" aria-hidden="true"></div><div class="proof-skel" aria-hidden="true"></div><div class="proof-skel" aria-hidden="true"></div><div class="proof-skel" aria-hidden="true"></div></div>
+    <ol class="hero-how" aria-label="How FloorLab works">
+      <li class="hero-how-step"><span class="hero-how-ico hero-how-floor" aria-hidden="true"></span><b>Describe your floor</b><span>A photo, a sketch or a few questions. No WMS needed.</span></li>
+      <li class="hero-how-step"><span class="hero-how-ico hero-how-day" aria-hidden="true"></span><b>Watch a simulated day</b><span>See where the walking and the waiting go, minute by minute.</span></li>
+      <li class="hero-how-step"><span class="hero-how-ico hero-how-muse" aria-hidden="true"></span><b>Let Muse try a better way</b><span>Pick a goal. Every idea is tested on simulated days before you see it.</span></li>
+    </ol>
+    <p class="hero-sim">Everything you see here is simulated. No real operations are affected.</p>
+  </section>
+
+  <section id="tab-owner" class="tab hidden"><div id="owner-root"></div><p id="owner-status" class="status" role="status"></p></section>
+  <section id="tab-compare" class="tab hidden"><div id="compare-root"></div></section>
+  <section id="tab-present" class="tab hidden"><div id="present-root"></div></section>
+  <!-- ================= FLOORLAB ================= -->
+  <section id="tab-lab" class="tab hidden" aria-label="FloorLab">
+    <div class="lab-layout">
+      <aside class="controls card" aria-label="FloorLab controls">
+        <div class="row spread">
+          <h2>Your floor</h2>
+          <button id="lab-guide-btn" title="How to read this screen (?)">?</button>
+        </div>
+        <div class="row">
+          <button id="lab-preset-0" title="Simple rule on A, AI rules on B">Simple vs AI rules</button>
+        </div>
+        <div class="row">
+          <button id="lab-preset-1" title="Early AI program on A, final AI program on B">AI generation 1 vs final</button>
+        </div>
+        <div class="row">
+          <button id="lab-preset-2" title="Keep A, put one change on B">Your floor vs your floor + one change</button>
+        </div>
+        <div class="lab-sect">
+          <h3>Layout (aisles run front to back)</h3>
+          <label class="lab-field"><span>Aisles <b id="lab-a-aisles-v">32</b></span>
+            <input id="lab-a-aisles" type="range" aria-label="Aisles"></label>
+          <label class="lab-field"><span>Length (bays per side) <b id="lab-a-length-v">32</b></span>
+            <input id="lab-a-length" type="range" aria-label="Length in bays"></label>
+          <label class="lab-field"><span>Cross-aisles <b id="lab-a-blocks-v">1</b></span>
+            <input id="lab-a-blocks" type="range" aria-label="Cross-aisles"></label>
+          <label class="lab-field"><span>Packing stations <b id="lab-a-stations-v">4</b></span>
+            <input id="lab-a-stations" type="range" aria-label="Packing stations"></label>
+          <label class="lab-field"><span>Truck docks <b id="lab-a-docks-v">3</b></span>
+            <input id="lab-a-docks" type="range" aria-label="Truck docks"></label>
+          <div class="lab-grid2">
+            <label class="lab-field">Depot
+              <select id="lab-a-depot" aria-label="Depot position"></select></label>
+            <label class="lab-field">Flow
+              <select id="lab-a-flow" aria-label="Flow"></select></label>
+          </div>
+          <label class="lab-check"><input id="lab-a-narrow" type="checkbox"> Narrow aisles</label>
+        </div>
+        <div class="lab-sect">
+          <h3>Best-seller area (fast slots near the depot)</h3>
+          <label class="lab-check"><input id="lab-a-best-use" type="checkbox"> Keep most-wanted SKUs near the depot</label>
+          <label class="lab-field"><span>Share of slots <b id="lab-a-best-v">off</b></span>
+            <input id="lab-a-best" type="range" aria-label="Best-seller share"></label>
+          <label class="lab-field">Zones (aisle where each new zone starts)
+            <input id="lab-a-zones" type="text" placeholder="e.g. 11, 22 (empty = none)" aria-label="Zones"></label>
+          <div class="lab-zone-btns">
+            <button id="lab-a-zone-add" title="Split the widest zone in the middle, then drag the new edge">Add zone boundary</button>
+            <button id="lab-a-zone-clear" title="Remove all zone boundaries">Clear zones</button>
+          </div>
+          <p class="lab-zone-note">Each picker works in their own zone. Drag a white dashed edge to move it, or click its × to remove it.</p>
+        </div>
+        <div class="lab-sect">
+          <h3>Crew</h3>
+          <div class="lab-grid3">
+            <label class="lab-field">Pickers <input id="lab-a-pickers" type="number" aria-label="Pickers"></label>
+            <label class="lab-field">Packers <input id="lab-a-packers" type="number" aria-label="Packers"></label>
+            <label class="lab-field">Flex <input id="lab-a-flex" type="number" aria-label="Flex workers"></label>
+          </div>
+        </div>
+        <div class="lab-sect">
+          <h3>Day (both floors share it)</h3>
+          <label class="lab-field">Day
+            <select id="lab-family" aria-label="Day"></select></label>
+          <div class="lab-grid2">
+            <label class="lab-field">Seed <input id="lab-seed" type="number" aria-label="Seed"></label>
+            <label class="lab-field"><span>Demand <b id="lab-demand-v">1.00</b></span>
+              <input id="lab-demand" type="range" aria-label="Demand multiplier"></label>
+          </div>
+        </div>
+        <div class="lab-sect">
+          <div class="lab-sidehead"><b>A: simple rule</b></div>
+          <label class="lab-field">Rule on A
+            <select id="lab-a-policy" aria-label="Rule on A"></select></label>
+          <div class="lab-sidehead"><b>B: AI rules</b></div>
+          <label class="lab-field">Rule on B
+            <select id="lab-b-policy" aria-label="Rule on B"></select></label>
+          <label class="lab-check" title="Off reveals B's own layout, best-seller area and crew."><input id="lab-same" type="checkbox" checked> Same floor for both</label>
+          <p id="lab-bpatch-note" class="hint hidden"></p>
+          <div class="row"><button id="lab-clear-patch" class="hidden">Clear B change</button></div>
+          <div id="lab-b-wrap" class="side-b hidden">
+            <h3>B's own floor</h3>
+            <label class="lab-field"><span>Aisles <b id="lab-b-aisles-v">32</b></span>
+              <input id="lab-b-aisles" type="range" aria-label="B aisles"></label>
+            <label class="lab-field"><span>Length (bays per side) <b id="lab-b-length-v">32</b></span>
+              <input id="lab-b-length" type="range" aria-label="B length in bays"></label>
+            <label class="lab-field"><span>Cross-aisles <b id="lab-b-blocks-v">1</b></span>
+              <input id="lab-b-blocks" type="range" aria-label="B cross-aisles"></label>
+            <label class="lab-field"><span>Packing stations <b id="lab-b-stations-v">4</b></span>
+              <input id="lab-b-stations" type="range" aria-label="B packing stations"></label>
+            <label class="lab-field"><span>Truck docks <b id="lab-b-docks-v">3</b></span>
+              <input id="lab-b-docks" type="range" aria-label="B truck docks"></label>
+            <div class="lab-grid2">
+              <label class="lab-field">Depot
+                <select id="lab-b-depot" aria-label="B depot position"></select></label>
+              <label class="lab-field">Flow
+                <select id="lab-b-flow" aria-label="B flow"></select></label>
+            </div>
+            <label class="lab-check"><input id="lab-b-narrow" type="checkbox"> Narrow aisles</label>
+            <label class="lab-check"><input id="lab-b-best-use" type="checkbox"> Keep most-wanted SKUs near the depot</label>
+            <label class="lab-field"><span>Share of slots <b id="lab-b-best-v">off</b></span>
+              <input id="lab-b-best" type="range" aria-label="B best-seller share"></label>
+            <label class="lab-field">Zones (aisle where each new zone starts)
+              <input id="lab-b-zones" type="text" placeholder="e.g. 11, 22 (empty = none)" aria-label="B zones"></label>
+            <div class="lab-zone-btns">
+              <button id="lab-b-zone-add" title="Split the widest zone in the middle, then drag the new edge">Add zone boundary</button>
+              <button id="lab-b-zone-clear" title="Remove all zone boundaries">Clear zones</button>
+            </div>
+            <div class="lab-grid3">
+              <label class="lab-field">Pickers <input id="lab-b-pickers" type="number" aria-label="B pickers"></label>
+              <label class="lab-field">Packers <input id="lab-b-packers" type="number" aria-label="B packers"></label>
+              <label class="lab-field">Flex <input id="lab-b-flex" type="number" aria-label="B flex workers"></label>
+            </div>
+          </div>
+        </div>
+        <div class="lab-sect">
+          <h3>Overlays</h3>
+          <label class="lab-check"><input id="lab-heat" type="checkbox"> Foot-traffic heat (where people walk)</label>
+          <label class="lab-check"><input id="lab-trails" type="checkbox" checked> Walking trails (last 5 min, fading)</label>
+        </div>
+        <div class="row">
+          <button id="lab-run" class="primary">Run</button>
+          <button id="lab-compare" title="Run A vs B and jump to why they differ">Compare</button>
+        </div>
+        <div class="row">
+          <button id="lab-suggest">Suggest fixes</button>
+          <span id="lab-status" class="status" role="status"></span>
+        </div>
+        <div id="lab-progress" class="progress hidden" aria-label="Simulation progress">
+          <div class="bar"></div>
+        </div>
+        <p class="hint">Editing the layout redraws both floors instantly.
+        Run simulates the full day on both sides, then plays it back.</p>
+      </aside>
+      <div class="lab-main">
+        <div id="lab-floors"></div>
+        <p class="hint">Each floor shows its live scoreboard under its title: on time, late, waiting (not shipped yet), walking km and cost per order so far. The leading side is highlighted; Focus shows one floor full width.</p>
+        <div id="lab-why" class="card hidden">
+          <h2 id="lab-why-title" class="lab-why-head">Why B is better</h2>
+          <p id="lab-why-headline" class="lab-why-headline"></p>
+          <div id="lab-why-split">
+            <div class="lab-why-split">
+              <div class="lab-why-col lab-why-col-better">
+                <h4>Where B is better (over the full day)</h4>
+                <ul id="lab-why-better"></ul>
+              </div>
+              <div class="lab-why-col lab-why-col-worse">
+                <h4>Where B is worse (over the full day)</h4>
+                <ul id="lab-why-worse"></ul>
+              </div>
+            </div>
+          </div>
+          <p id="lab-why-capacity" class="lab-why-capacity hidden"></p>
+          <div id="lab-why-sent-wrap">
+            <ul id="lab-why-sent" class="lab-why-sent"></ul>
+          </div>
+          <h3>Time use, A vs B (minutes today)</h3>
+          <div id="lab-timeuse" class="lab-bars"></div>
+          <h3>Late orders: where they were when the truck cutoff passed, A vs B</h3>
+          <div id="lab-latecause" class="lab-bars"></div>
+          <h3>The two rules, side by side</h3>
+          <div id="lab-rules" class="lab-rules"></div>
+        </div>
+        <div class="card">
+          <h2>Suggested fixes (tested on your floor and day)</h2>
+          <p id="lab-suggest-note" class="muted hidden"></p>
+          <div id="lab-suggest-list"><p class="muted">Press <strong>Suggest fixes</strong> — every idea is simulated before it is shown, and “Try it” puts it on B and re-runs.</p></div>
+        </div>
+      </div>
+    </div>
+    <div id="lab-guide-backdrop" class="op-guide-backdrop" style="display:none">
+      <div class="op-guide lab-guide-extra" role="dialog" aria-label="How to read FloorLab">
+        <h2>How to read FloorLab <span class="op-guide-x" data-close="1" title="Close">✕</span></h2>
+        <p>Two copies of <strong>your floor</strong> run the <strong>same day</strong> side by side: <strong>A</strong> on the left, <strong>B</strong> on the right, on one shared clock. Change the layout, crew, day or rules on the left, press <strong>Run</strong>, and watch where the day goes differently.</p>
+        <ol class="op-steps">
+          <li><b>Pickers</b> (blue badges) walk the aisles with a cart; <b>packers</b> (green) work the packing stations; <b>flex</b> (violet) cover picking, packing and restocking.</li>
+          <li>Packed orders ride the <b>conveyor</b> to <b>staging</b>, then leave on the <b>trucks</b>. A truck that leaves with your orders still unpacked is a late order.</li>
+          <li>The <b>best-seller area</b> (pink) keeps the most-wanted SKUs nearest the depot. Drag the ★ edge to grow or shrink it.</li>
+          <li><b>White dashed lines</b> are zone boundaries — each picker works in their own zone. Drag a line to move it, click its × to remove it, or use “Add zone boundary” / “Clear zones”.</li>
+        </ol>
+        <h3>Shapes and colors (one meaning each)</h3>
+        <ul class="op-keys">
+          <li><span class="op-swatch" style="background:#3b82f6;border-radius:3px"></span><b>blue badge</b> — picker (the number is orders on the cart)</li>
+          <li><span class="op-swatch" style="background:#22c55e;border-radius:3px"></span><b>green badge</b> — packer</li>
+          <li><span class="op-swatch" style="background:#a855f7;border-radius:3px"></span><b>violet badge</b> — flex worker</li>
+          <li><span class="op-swatch" style="background:#34d399;transform:rotate(45deg);border-radius:2px"></span><b>green diamond</b> — a slot that was just picked</li>
+          <li><span class="op-swatch" style="background:#f87171;border-radius:2px"></span><b>red slot</b> — empty shelf while orders wait for stock</li>
+          <li><span class="op-swatch" style="background:linear-gradient(90deg,#fbbf24,#ea580c);border-radius:2px"></span><b>aisle wash</b> — foot traffic (darker = more walking)</li>
+          <li><span class="op-swatch lab-pink" style="border-radius:2px"></span><b>pink wash</b> — best-seller area</li>
+          <li><span class="op-swatch lab-dash"></span><b>white dashed line</b> — zone boundary</li>
+        </ul>
+        <h3>Controls</h3>
+        <ul class="op-keys">
+          <li><b>Run</b> simulates the whole day on both floors, then plays it back. <b>Compare</b> runs and jumps to why they differ.</li>
+          <li><b>Same floor for both</b> (on): one layout drives both floors. Off reveals B's own layout, best-seller area and crew.</li>
+          <li><b>Suggest fixes</b> tests floor changes one by one on your day; <b>Try it</b> puts one on B and re-runs.</li>
+          <li>Clock: play/pause, <b>5 / 15 / 30</b> sim-minutes per second, and the scrub slider. Scoreboards and “why” follow the clock.</li>
+          <li>Hover anything on a floor for a plain-words tooltip.</li>
+        </ul>
+        <p class="op-note">All results are simulated; no real operations were affected.</p>
+        <button type="button" data-close="1">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FLOOR ================= -->
+  <section id="tab-floor" class="tab hidden" aria-label="Floor what-if">
+    <div class="floor-layout">
+      <aside class="controls card" aria-label="What-if controls">
+        <div class="row spread">
+          <h2>What-if controls</h2>
+          <button id="f-collapse" title="Hide the what-if panel to give the race more room">&#171;</button>
+        </div>
+        <label class="field">Scenario family
+          <select id="f-family"></select>
+        </label>
+        <label class="field">Seed
+          <input id="f-seed" type="number" min="0" max="99999" value="103">
+        </label>
+        <label class="field">Demand &times; <span id="f-demand-val">1.00</span>
+          <input id="f-demand" type="range" min="0.6" max="1.4" step="0.05" value="1">
+        </label>
+        <fieldset class="field"><legend>Stations removed</legend>
+          <div id="f-stations" class="chips"></div>
+        </fieldset>
+        <fieldset class="field"><legend>Workers absent</legend>
+          <div id="f-workers" class="chips"></div>
+        </fieldset>
+        <div class="field policy-picks" id="f-policies"></div>
+        <div class="row">
+          <button id="f-run" class="primary">Run race</button>
+          <span id="f-status" class="status" role="status"></span>
+        </div>
+        <p class="hint">Defaults: Template vs the best evolved
+          <code>llm_iterative</code> program on <code>surge:103</code>.
+          The first race starts automatically.</p>
+      </aside>
+      <div class="race-wrap">
+        <div class="row"><button id="f-expand" class="hidden" title="Show the what-if panel">&#187; What-if controls</button></div>
+        <div id="race-empty" class="card empty">
+          <h2>Ready to rehearse</h2>
+          <p>Press <strong>Run race</strong> to simulate up to three policies
+          side by side on the same demand stream.</p>
+        </div>
+        <div id="race-loading" class="card empty hidden">
+          <h2><span class="spinner" aria-hidden="true"></span> Simulating&hellip;</h2>
+          <p id="race-loading-sub">Running the shift in isolated subprocesses.</p>
+        </div>
+        <div id="race-mount" class="hidden"></div>
+        <div id="race-table" class="card hidden">
+          <h2>Reward &amp; metrics</h2>
+          <div class="table-scroll"><table id="race-metrics"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EVOLUTION ================= -->
+  <section id="tab-evolution" class="tab hidden" aria-label="Evolution timeline">
+    <div class="evo-layout">
+      <aside class="controls card" aria-label="Run picker">
+        <h2>Revision timeline</h2>
+        <label class="field">Run <select id="e-run"></select></label>
+        <label class="field">Method <select id="e-method"></select></label>
+        <label class="field">Seed <select id="e-seed"></select></label>
+        <div class="row">
+          <button id="e-replay" class="primary">Replay</button>
+          <span id="e-status" class="status" role="status"></span>
+        </div>
+        <p class="hint">Candidates appear in search order with their one-line
+        summaries; the step line tracks the best so far. Click a point for the
+        full summary and a diff against its parent.</p>
+      </aside>
+      <div class="evo-main">
+        <div class="card">
+          <h2 id="e-title">DEV reward per candidate</h2>
+          <svg id="e-chart" viewBox="0 0 640 300" role="img"
+               aria-label="DEV reward per candidate"></svg>
+          <ol id="e-feed" class="feed" aria-live="polite"></ol>
+        </div>
+        <div id="e-detail" class="card hidden">
+          <h2 id="e-detail-title">Candidate</h2>
+          <div id="e-detail-body"></div>
+          <div class="row">
+            <button id="e-watch">Watch on floor (vs parent on surge:103)</button>
+          </div>
+          <h3>Diff vs parent</h3>
+          <pre id="e-diff" class="diff"><code>No candidate selected.</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="tab-results" class="tab hidden" aria-label="Results">
+    <div class="card">
+      <div class="row spread">
+        <h2>Per-method results</h2>
+        <label class="field inline">Run <select id="r-run"></select></label>
+      </div>
+      <p id="r-meta" class="muted"></p>
+      <div class="table-scroll"><table id="r-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Paired comparisons (held-out scenarios)</h2>
+      <div class="table-scroll"><table id="r-comp"></table></div>
+    </div>
+    <div class="plots">
+      <figure class="card"><figcaption>Cost vs held-out reward</figcaption>
+        <img id="r-plot-cost" alt="Best-so-far held-out reward vs cumulative cost"></figure>
+      <figure class="card"><figcaption>Operating cost vs service</figcaption>
+        <img id="r-plot-op" alt="Operating cost vs weighted on-time rate"></figure>
+      <figure class="card"><figcaption>Held-out reward by method</figcaption>
+        <img id="r-plot-by" alt="Held-out reward by method"></figure>
+    </div>
+    <div class="card">
+      <h2>Held-out reward by family</h2>
+      <div class="table-scroll"><table id="r-heat"></table></div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section id="tab-about" class="tab hidden" aria-label="About">
+    <div class="about-grid">
+      <div class="card">
+        <h2>What is FloorLab?</h2>
+        <p>One question: under the same search budget, does an LLM that
+        <strong>iteratively revises policy code</strong> using simulator feedback
+        find better warehouse operating policies &mdash; evaluated on
+        <strong>unseen demand and failure scenarios</strong> &mdash; than simple
+        rules, parameter search, or independent LLM proposals?</p>
+        <p>The simulator mechanics, scenarios, feasibility checks and scoring are
+        fixed and never modified by the search. Candidates are selected on
+        development scenarios only; held-out scenarios are used for final
+        reporting. Model weights never change; only the policy program does.</p>
+        <div id="about-numbers" class="kpis"></div>
+        <div class="row">
+          <a class="btn-link" href="#floor">Rehearse on the Floor</a>
+          <a class="btn-link" href="#evolution">Watch the Evolution</a>
+          <a class="btn-link" href="#results">See the Results</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2>How the loop works</h2>
+        <div class="loop-big" aria-hidden="true">
+          <div class="loop-big-row">
+            <div class="loop-node">Policy code</div>
+            <div class="loop-arrow right"></div>
+            <div class="loop-node">Simulator<br><span class="muted">DEV scenarios</span></div>
+          </div>
+          <div class="loop-big-sides">
+            <div class="loop-arrow up left-leg"></div>
+            <div class="loop-arrow down right-leg"></div>
+          </div>
+          <div class="loop-big-row">
+            <div class="loop-node accent">Meta model revision<br><span class="muted">muse-spark-1.3</span></div>
+            <div class="loop-arrow left"></div>
+            <div class="loop-node">Feedback + history</div>
+          </div>
+        </div>
+        <ol class="steps">
+          <li><strong>Simulate</strong> &mdash; run the shift (08:00&ndash;16:00 plus
+          overtime) with arrivals, pick/pack work, disruptions and SLA scoring.</li>
+          <li><strong>Score</strong> &mdash; frozen reward
+          <code>weighted_on_time_rate &minus; 0.5 &middot; overtime_ratio &minus; 0.002 &middot; min(violations, 50)</code>.</li>
+          <li><strong>Revise</strong> &mdash; the LLM edits the program using
+          feedback and the history of previous attempts.</li>
+          <li><strong>Select</strong> &mdash; keep the best on DEV; report on
+          held-out IID and shifted scenarios.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Station-removal demo</h2>
+        <p>Remove pack station <strong>S1</strong> on the demo shift and watch the
+        policy cope &mdash; then let the LLM revise it with the station gone.</p>
+        <div id="about-demo" class="kpis"></div>
+        <div class="row">
+          <a class="btn-link" href="#floor">Try the what-if yourself</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- ================= DC FLOOR ================= -->
+<section id="tab-dc-floor" class="tab hidden" aria-label="DC floor race">
+  <div class="floor-layout">
+    <aside class="controls card" aria-label="DC what-if controls">
+      <div class="row spread">
+        <h2>DC what-if controls</h2>
+      </div>
+      <label class="field">Layout preset
+        <select id="dc-layout"></select>
+      </label>
+      <label class="field">Scenario family
+        <select id="dc-family"></select>
+      </label>
+      <label class="field">Seed
+        <input id="dc-seed" type="number" min="0" max="99999" value="101">
+      </label>
+      <label class="field">Demand &times; <span id="dc-demand-val">1.00</span>
+        <input id="dc-demand" type="range" min="0.3" max="3" step="0.05" value="1">
+      </label>
+      <label class="field">Absence rate <span id="dc-absence-val">0.05</span>
+        <input id="dc-absence" type="range" min="0" max="0.5" step="0.01" value="0.05">
+      </label>
+      <fieldset class="field"><legend>Pack station down (start&ndash;end, min)</legend>
+        <div id="dc-down-stations" class="down-grid"></div>
+      </fieldset>
+      <fieldset class="field"><legend>Conveyor C1 down (start&ndash;end, min)</legend>
+        <div id="dc-down-conveyor" class="down-grid"></div>
+      </fieldset>
+      <label class="field">Extra temp workers (pick, 0.85&times;)
+        <input id="dc-temps" type="number" min="0" max="6" value="0">
+      </label>
+      <div class="field policy-picks" id="dc-policies"></div>
+      <div class="row">
+        <button id="dc-run" class="primary">Run race</button>
+        <span id="dc-status" class="status" role="status"></span>
+      </div>
+      <p class="hint">Defaults: WAVE_DC vs TEMPLATE_DC on
+        <code>normal:101@classic_1block_U</code>. The first race starts
+        automatically. Simulations run in isolated subprocesses.</p>
+    </aside>
+    <div class="race-wrap">
+      <div id="dc-race-empty" class="card empty">
+        <h2>Ready to rehearse the DC</h2>
+        <p>Press <strong>Run race</strong> to simulate two policies
+        side by side on the same DC day.</p>
+      </div>
+      <div id="dc-race-loading" class="card empty hidden">
+        <h2><span class="spinner" aria-hidden="true"></span> Simulating&hellip;</h2>
+        <p>Running the DC day in isolated subprocesses.</p>
+      </div>
+      <div id="dc-race-mount" class="hidden"></div>
+      <div id="dc-race-table" class="card hidden">
+        <h2>DC KPIs</h2>
+        <div class="table-scroll"><table id="dc-race-metrics"></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DC REHEARSAL ================= -->
+<section id="tab-dc-rehearsal" class="tab hidden" aria-label="Shift Stress Test">
+  <div class="dc-rehearsal-layout">
+    <aside class="controls card" aria-label="Shift Stress Test controls">
+      <h2>Shift Stress Test</h2>
+      <label class="field">Date (from site profile)
+        <input id="rh-date" type="date" value="">
+      </label>
+      <p class="hint" id="rh-date-hint">Or pick a scenario family below; a date
+      overrides the family volume via the fitted site profile.</p>
+      <label class="field">Scenario family
+        <select id="rh-family"></select>
+      </label>
+      <label class="field">Layout preset
+        <select id="rh-layout"></select>
+      </label>
+      <label class="field">Seed
+        <input id="rh-seed" type="number" min="0" max="99999" value="101">
+      </label>
+      <label class="field">Policy
+        <select id="rh-policy"></select>
+      </label>
+      <label class="field">Reps (1&ndash;20)
+        <input id="rh-reps" type="number" min="1" max="20" value="4">
+      </label>
+      <fieldset class="field"><legend>Staffing grid</legend>
+        <div class="staff-grid">
+          <label>Pickers <span id="rh-pick-val">10&ndash;10</span>
+            <input id="rh-pick-lo" type="number" min="4" max="14" value="10">
+            <input id="rh-pick-hi" type="number" min="4" max="14" value="10">
+          </label>
+          <label>Packers <span id="rh-pack-val">4&ndash;4</span>
+            <input id="rh-pack-lo" type="number" min="1" max="8" value="4">
+            <input id="rh-pack-hi" type="number" min="1" max="8" value="4">
+          </label>
+        </div>
+        <p class="hint">Leave 10&ndash;10 / 4&ndash;4 for the base day only.</p>
+      </fieldset>
+      <div class="row">
+        <button id="rh-run" class="primary">Rehearse</button>
+        <span id="rh-status" class="status" role="status"></span>
+      </div>
+      <div id="rh-progress" class="progress hidden" aria-label="Rehearsal progress">
+        <div class="bar"></div>
+      </div>
+    </aside>
+    <div class="dc-main">
+      <div id="rh-report"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DC PLAYBOOKS ================= -->
+<section id="tab-dc-playbooks" class="tab hidden" aria-label="DC playbooks">
+  <div class="card">
+    <div class="row spread">
+      <h2>Disruption playbooks</h2>
+      <button id="pb-reload">Reload</button>
+    </div>
+    <p class="muted" id="pb-meta">Base vs revised policy per disruption family,
+    with supervisor approval.</p>
+    <div id="pb-list"></div>
+  </div>
+  <div class="card">
+    <h2>Approval history</h2>
+    <div class="table-scroll"><table id="pb-history"></table></div>
+  </div>
+</section>
+
+<!-- ================= DC DATA ================= -->
+<section id="tab-dc-data" class="tab hidden" aria-label="DC data">
+  <div class="card">
+    <h2>Dataset import summary</h2>
+    <div id="dd-import" class="kpis"></div>
+    <p class="muted" id="dd-import-note"></p>
+  </div>
+  <div class="card">
+    <h2>Fitted site profile</h2>
+    <div id="dd-profile" class="kpis"></div>
+    <h3>Hourly arrival profile (06:00&ndash;14:00)</h3>
+    <div id="dd-hourly"></div>
+    <h3>Weekday factors</h3>
+    <div class="table-scroll"><table id="dd-weekday"></table></div>
+    <h3>Seasonal factors</h3>
+    <div class="table-scroll"><table id="dd-seasonal"></table></div>
+    <h3>Lines per order</h3>
+    <div class="table-scroll"><table id="dd-lines"></table></div>
+  </div>
+  <div class="card">
+    <h2>Validation (held-out period, &plusmn;15%)</h2>
+    <div class="table-scroll"><table id="dd-validation"></table></div>
+    <p class="muted" id="dd-validation-note"></p>
+  </div>
+</section>
+</main>
+
+<script src="/owner/hero_art.js"></script>
+<script src="/assets/dc_floor.js"></script>
+<script src="/assets/floor.js"></script>
+<script src="/lab.js"></script>
+<script src="/assets/story_floor.js"></script>
+<script src="/assets/story_scenes.js"></script>
+<script src="/assets/story_views.js"></script>
+<script src="/owner/stage.js"></script>
+<script src="/owner/muse_live.js"></script>
+<script src="/owner/owner.js"></script>
+<script src="/owner/doors.js"></script>
+<script src="/owner/owner_results.js"></script>
+<script src="/owner/present.js"></script>
+<script src="/owner/compare.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

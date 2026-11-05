@@ -1,0 +1,186 @@
+{
+  "photo_tips": "Take the photo from straight above. Write the aisle numbers, DOOR and PACK on the sketch.",
+  "questions": [
+    {
+      "id": "q_family",
+      "group": "floor",
+      "text": {"en": "Which floor is closest to yours?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "family", "kind": "choice", "options": ["A", "B", "C", "D"], "unit": null, "bounds": null, "maps_to": "cfg:preset", "default": "A"}
+      ]
+    },
+    {
+      "id": "q_aisles",
+      "group": "floor",
+      "text": {"en": "How many aisles and bays does your floor have?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "n_aisles", "kind": "number", "options": null, "unit": "count", "bounds": [4, 40], "maps_to": "cfg:layout.n_aisles", "default": 10},
+        {"key": "bays_per_side", "kind": "number", "options": null, "unit": "count", "bounds": [8, 60], "maps_to": "cfg:layout.bays_per_side", "default": 16}
+      ]
+    },
+    {
+      "id": "q_blocks",
+      "group": "floor",
+      "text": {"en": "How many cross-aisles cut across your aisles?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "n_blocks", "kind": "number", "options": null, "unit": "count", "bounds": [1, 3], "maps_to": "cfg:layout.n_blocks", "default": 1}
+      ]
+    },
+    {
+      "id": "q_doors_pack",
+      "group": "floor",
+      "text": {"en": "Where are the doors and PACK on your floor?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "door_wall", "kind": "choice", "options": ["bottom", "top", "left", "right"], "unit": null, "bounds": null, "maps_to": null, "default": "bottom"},
+        {"key": "pack_position", "kind": "choice", "options": ["left", "center", "right"], "unit": null, "bounds": null, "maps_to": "cfg:layout.depot", "default": "left"}
+      ]
+    },
+    {
+      "id": "q_orders_source",
+      "group": "orders",
+      "text": {"en": "Do you have an order file to upload?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "orders_source", "kind": "choice", "options": ["numbers", "csv"], "unit": null, "bounds": null, "maps_to": null, "default": "numbers"}
+      ]
+    },
+    {
+      "id": "q_per_day",
+      "group": "orders",
+      "text": {"en": "How many orders do you pick on a usual day?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "per_day", "kind": "number", "options": null, "unit": "count", "bounds": [1, 5000], "maps_to": "cfg:orders.per_day", "default": 68}
+      ]
+    },
+    {
+      "id": "q_items_per_order",
+      "group": "orders",
+      "text": {"en": "How many lines does a usual order have?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "lines_mean", "kind": "number", "options": null, "unit": "count", "bounds": [1, 200], "maps_to": "cfg:orders.lines.mean", "default": 25}
+      ]
+    },
+    {
+      "id": "q_sku_count",
+      "group": "orders",
+      "text": {"en": "How many different items do you store?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "n_sku", "kind": "number", "options": null, "unit": "count", "bounds": [50, 20000], "maps_to": "cfg:orders.n_sku", "default": 3826}
+      ]
+    },
+    {
+      "id": "q_busiest_hour",
+      "group": "orders",
+      "text": {"en": "Which hour is busiest for new orders?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "busiest_hour", "kind": "number", "options": null, "unit": "clock", "bounds": [0, 23], "maps_to": "cfg:orders.busiest_hour", "default": 12}
+      ]
+    },
+    {
+      "id": "q_concentration",
+      "group": "orders",
+      "text": {"en": "How concentrated are picks across items?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "concentration", "kind": "choice", "options": ["few", "somewhat", "even"], "unit": null, "bounds": null, "maps_to": "cfg:orders.top20_share", "default": "somewhat"}
+      ]
+    },
+    {
+      "id": "q_storage",
+      "group": "items",
+      "text": {"en": "Where do items live on the shelf?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "storage", "kind": "choice", "options": ["by_arrival", "by_category", "popularity", "abc", "top_n"], "unit": null, "bounds": null, "maps_to": "cfg:rules.storage", "default": "by_arrival"}
+      ]
+    },
+    {
+      "id": "q_cart",
+      "group": "current_way",
+      "text": {"en": "How many orders ride on one cart trip?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "cart_method", "kind": "choice", "options": ["one", "k", "small_only"], "unit": null, "bounds": null, "maps_to": "cfg:rules.cart", "default": "one"},
+        {"key": "cart_k", "kind": "number", "options": null, "unit": "count", "bounds": [2, 12], "maps_to": "cfg:rules.cart.k", "default": 8}
+      ]
+    },
+    {
+      "id": "q_list_order",
+      "group": "current_way",
+      "text": {"en": "In what order is the pick list printed?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "print_order", "kind": "choice", "options": ["item_code", "address"], "unit": null, "bounds": null, "maps_to": "cfg:rules.walk", "default": "item_code"}
+      ]
+    },
+    {
+      "id": "q_follow_list",
+      "group": "current_way",
+      "text": {"en": "Do pickers follow the list order?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "follow_list", "kind": "yesno", "options": null, "unit": null, "bounds": null, "maps_to": "cfg:rules.walk.follow", "default": true}
+      ]
+    },
+    {
+      "id": "q_zones",
+      "group": "current_way",
+      "text": {"en": "Who works where on the floor?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "zones_method", "kind": "choice", "options": ["free", "zones"], "unit": null, "bounds": null, "maps_to": "cfg:rules.zones", "default": "free"},
+        {"key": "zones_k", "kind": "number", "options": null, "unit": "count", "bounds": [2, 4], "maps_to": "cfg:rules.zones.k", "default": 2}
+      ]
+    },
+    {
+      "id": "q_release",
+      "group": "current_way",
+      "text": {"en": "When is work released to the floor?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "release", "kind": "choice", "options": ["on_arrival", "waves", "by_truck"], "unit": null, "bounds": null, "maps_to": "cfg:rules.release", "default": "on_arrival"}
+      ]
+    },
+    {
+      "id": "q_crew",
+      "group": "crew_money",
+      "text": {"en": "How many pickers and packers work a usual day?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "n_pickers", "kind": "number", "options": null, "unit": "count", "bounds": [1, 9], "maps_to": "cfg:people.n_pickers", "default": 3},
+        {"key": "n_packers", "kind": "number", "options": null, "unit": "count", "bounds": [1, 9], "maps_to": "cfg:people.n_packers", "default": 1},
+        {"key": "shift_start", "kind": "time", "options": null, "unit": "clock", "bounds": null, "maps_to": "cfg:shift.start", "default": "07:00"},
+        {"key": "shift_end", "kind": "time", "options": null, "unit": "clock", "bounds": null, "maps_to": "cfg:shift.end", "default": "15:30"}
+      ]
+    },
+    {
+      "id": "q_money",
+      "group": "crew_money",
+      "text": {"en": "What is the picker wage and working week?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "wage_per_hour", "kind": "number", "options": null, "unit": "money", "bounds": [0, 500], "maps_to": "money:wage_per_hour", "default": 20.0},
+        {"key": "days_per_week", "kind": "number", "options": null, "unit": "count", "bounds": [1, 7], "maps_to": "money:days_per_week", "default": 5}
+      ]
+    },
+    {
+      "id": "q_trucks",
+      "group": "trucks",
+      "text": {"en": "When do trucks pick up and what is the cutoff?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "pickup", "kind": "time", "options": null, "unit": "clock", "bounds": null, "maps_to": "cfg:carriers.pickup", "default": "16:00"},
+        {"key": "cutoff", "kind": "time", "options": null, "unit": "clock", "bounds": null, "maps_to": "cfg:carriers.cutoff", "default": "15:00"}
+      ]
+    },
+    {
+      "id": "q_calibration",
+      "group": "calibration",
+      "text": {"en": "How many orders fit in a day and when do you finish?", "source": "template", "raw": null},
+      "fields": [
+        {"key": "capacity_value", "kind": "estimate", "options": null, "unit": "count", "bounds": [1, 5000], "maps_to": "cal:capacity", "default": null},
+        {"key": "finish_time", "kind": "time", "options": null, "unit": "clock", "bounds": null, "maps_to": "cal:finish_time", "default": null}
+      ]
+    }
+  ],
+  "stopwatch": [
+    {
+      "id": "q_stopwatch",
+      "group": "stopwatch",
+      "text": {"en": "Time 20 picks at the shelf: start when the picker stops at the shelf; stop when they move on.", "source": "template", "raw": null},
+      "fields": [
+        {"key": "measured_s", "kind": "number", "options": null, "unit": "count", "bounds": [20, 3600], "maps_to": "stopwatch:measured_s", "default": null},
+        {"key": "n_picks", "kind": "number", "options": null, "unit": "count", "bounds": [1, 100], "maps_to": "stopwatch:n_picks", "default": 20}
+      ]
+    }
+  ]
+}

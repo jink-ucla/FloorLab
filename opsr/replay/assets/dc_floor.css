@@ -1,0 +1,380 @@
+/* OpsDCFloor engine theme: dark control-room look, matching the v1 OpsFloor. */
+
+.op-root {
+  --op-bg: #0b1220;
+  --op-panel: #111c33;
+  --op-floor: #0e1730;
+  --op-line: #26365a;
+  --op-text: #e7eefb;
+  --op-muted: #9db0cf;
+  --op-picker: #3b82f6;
+  --op-packer: #22c55e;
+  --op-flex: #a855f7;
+  --op-green: #34d399;
+  --op-amber: #fbbf24;
+  --op-red: #f87171;
+  --op-accent: #38bdf8;
+  background: var(--op-bg);
+  color: var(--op-text);
+  border: 1px solid var(--op-line);
+  border-radius: 12px;
+  padding: 10px 12px 12px;
+  font-family: Verdana, Geneva, Tahoma, sans-serif;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.op-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  background: var(--op-panel);
+  border: 1px solid var(--op-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.op-toolbar button {
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--op-line);
+  background: #1a2745;
+  color: var(--op-text);
+  cursor: pointer;
+}
+
+.op-toolbar button:hover { border-color: var(--op-accent); }
+.op-toolbar button[aria-pressed="true"] {
+  background: var(--op-accent);
+  color: #06121f;
+  font-weight: bold;
+}
+
+.op-toolbar .op-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: bold;
+  font-size: 15px;
+  min-width: 168px;
+}
+
+.op-scrub-wrap {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+}
+
+.op-scrub-wrap input[type="range"] { flex: 1 1 auto; accent-color: #38bdf8; }
+
+.op-floors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 700px) {
+  .op-floors { grid-template-columns: 1fr; }
+}
+
+.op-floor {
+  background: var(--op-panel);
+  border: 1px solid var(--op-line);
+  border-radius: 10px;
+  padding: 8px;
+  min-width: 0;
+}
+
+.op-floor-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.op-floor-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: bold;
+  flex: 1 1 auto;
+  min-width: 140px;
+}
+
+.op-lead {
+  font-size: 11px;
+  font-weight: bold;
+  color: #06121f;
+  background: var(--op-green);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+/* KPI tiles: large, glanceable. */
+.op-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 700px) {
+  .op-tiles { grid-template-columns: repeat(2, 1fr); }
+}
+
+.op-tile {
+  background: #1a2745;
+  border: 1px solid var(--op-line);
+  border-radius: 8px;
+  padding: 5px 8px 6px;
+  min-width: 0;
+}
+
+.op-tile .op-tile-lab {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--op-muted);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.op-tile .op-tile-val {
+  font-size: 22px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.op-tile.ot .op-tile-val { color: var(--op-green); }
+.op-tile.late .op-tile-val { color: var(--op-red); }
+.op-tile.risk .op-tile-val { color: var(--op-amber); }
+.op-tile.cost .op-tile-val { font-size: 18px; }
+
+.op-sub {
+  font-size: 11px;
+  color: var(--op-muted);
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-sub b { color: var(--op-text); }
+.op-sub .ot-flag {
+  color: #fff;
+  background: #ea580c;
+  border-radius: 6px;
+  padding: 1px 7px;
+  font-weight: bold;
+}
+
+/* Truck cards: one per truck, countdown bar + manifest after departure. */
+.op-trucks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+@media (max-width: 700px) {
+  .op-trucks { grid-template-columns: repeat(2, 1fr); }
+}
+
+.op-truck {
+  background: #141f3a;
+  border: 1px solid var(--op-line);
+  border-radius: 8px;
+  padding: 5px 8px 6px;
+  font-size: 11px;
+  min-width: 0;
+}
+
+.op-truck .op-truck-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-weight: bold;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+
+.op-truck .op-truck-sub {
+  color: var(--op-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.op-truck .op-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: #24334f;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.op-truck .op-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #34d399);
+  border-radius: 999px;
+}
+
+.op-truck.soon { border-color: var(--op-amber); }
+.op-truck.soon .op-bar > span { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.op-truck.gone { opacity: 0.85; }
+.op-truck.gone .op-bar > span { background: #34d399; }
+
+/* Equipment chips: green up / red down with time left. */
+.op-equip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.op-chip {
+  font-size: 11px;
+  font-weight: bold;
+  border-radius: 999px;
+  padding: 2px 9px;
+  border: 1px solid var(--op-line);
+  background: #0f2c1f;
+  color: var(--op-green);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.op-chip.down {
+  background: #3a1114;
+  border-color: var(--op-red);
+  color: var(--op-red);
+}
+
+.op-floor canvas.op-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--op-floor);
+  border: 1px solid var(--op-line);
+  border-radius: 8px;
+}
+
+.op-timeline {
+  background: var(--op-panel);
+  border: 1px solid var(--op-line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-top: 10px;
+}
+
+.op-timeline h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--op-muted);
+  font-weight: bold;
+}
+
+.op-timeline canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.op-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11px;
+  color: var(--op-muted);
+  margin-top: 8px;
+}
+
+.op-tl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--op-text);
+  margin-top: 6px;
+}
+
+.op-tl-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* FloorLab: one live scoreboard directly under each floor title. */
+.lab-mode .op-focus-btn {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--op-line);
+  background: #1a2745;
+  color: var(--op-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.lab-mode .op-focus-btn:hover { border-color: var(--op-accent); }
+.lab-mode .op-floors[data-focus] {
+  grid-template-columns: 1fr;
+}
+.lab-mode .op-floors[data-focus] .op-floor {
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+.lab-live-tile .op-tile-lab {
+  white-space: normal;
+  overflow: visible;
+}
+.lab-live-tile .val[data-lab-tile="walk"],
+.lab-live-tile .val[data-lab-tile="cpo"] {
+  font-size: 18px;
+}
+.lab-live-tile.worse {
+  border-color: var(--op-red);
+}
+
+.op-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: baseline;
+}
+
+.op-note { font-size: 11px; color: var(--op-muted); }
+
+/* FloorLab overlays (LAB-UI): trails / heat / best-seller / zones sit on a
+   transparent canvas above the base floor; tooltips float inside the wrap. */
+.lab-wrap { position: relative; display: block; }
+.lab-wrap canvas.op-canvas { position: relative; z-index: 0; }
+.lab-overlay {
+  position: absolute; inset: 0; z-index: 1;
+  width: 100%; height: 100%; display: block;
+  cursor: crosshair;
+}
+.lab-tip {
+  position: absolute; z-index: 5;
+  max-width: 260px;
+  font-size: 11px; line-height: 1.45;
+  color: #e7eefb;
+  background: rgba(6, 12, 26, 0.94);
+  border: 1px solid #38bdf8;
+  border-radius: 8px;
+  padding: 6px 8px;
+  pointer-events: none;
+}
+/* Lab legend badges: pink wash and white dashes each mean exactly one thing. */
+.op-swatch.lab-pink { background: rgba(236, 72, 153, 0.55); }
+.op-swatch.lab-dash {
+  background: transparent; border-radius: 0;
+  border-top: 3px dashed #ffffff; height: 0; width: 16px;
+  margin-top: 4px;
+}

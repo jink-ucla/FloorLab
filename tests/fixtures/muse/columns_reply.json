@@ -1,0 +1,1 @@
+{"mapping": {"order_id": "Invoice", "sku": "StockCode", "qty": "Quantity", "time": "InvoiceDate"}, "confidence": {"order_id": 0.9, "sku": 0.9, "qty": 0.9, "time": 0.9}}

@@ -1,0 +1,26 @@
+/* Presentation mode (UI4). Plain labels, 14 px minimum, no hover-only rules. */
+#present-root { font-family: Verdana, "Malgun Gothic", "Noto Sans KR", sans-serif; color: #e8edf4; background: #121821; }
+#present-root .present-wrap { max-width: 1280px; margin: 0 auto; padding: 12px; }
+#present-root .present-top { display: flex; gap: 10px; align-items: center; margin: 8px 0; font-size: 14px; }
+#present-root .present-top button { padding: 6px 12px; font-size: 14px; }
+#present-root .present-start, #present-root .present-end { background: #1b222c; border: 1px solid #2d3746; border-radius: 8px; padding: 28px; text-align: center; }
+#present-root .present-start h2, #present-root .present-end h2 { font-size: 28px; margin: 0 0 10px 0; }
+#present-root .present-start p, #present-root .present-end p { font-size: 16px; color: #9aa5b5; }
+#present-root .present-stage { position: relative; width: 100%; background: #0b0f15; border: 1px solid #2d3746; border-radius: 8px; min-height: 360px; }
+#present-root .present-stage canvas { display: block; width: 100%; }
+#present-root .present-panel { padding: 28px; text-align: center; min-height: 360px; }
+#present-root .present-panel h2 { font-size: 26px; margin: 0 0 12px 0; }
+#present-root .present-panel p, #present-root .present-panel li { font-size: 18px; }
+#present-root .present-panel ul { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+#present-root .present-rule { font-size: 28px; }
+#present-root .present-old { text-decoration: line-through; color: #9aa5b5; }
+#present-root .present-new { color: #3d9bff; font-weight: bold; }
+#present-root .present-funnel-ok { background: #14532d; border-radius: 8px; padding: 10px; font-size: 20px; }
+#present-root .present-funnel-no { display: inline-block; background: #1b222c; border: 1px solid #2d3746; border-radius: 14px; padding: 4px 10px; margin: 2px; font-size: 14px; }
+#present-root .present-grid { display: grid; gap: 6px; font-size: 18px; text-align: left; max-width: 640px; margin: 0 auto; }
+#present-root .present-go { font-size: 40px; font-weight: bold; }
+#present-root .present-go-sub { font-size: 18px; }
+#present-root .present-cardline { margin-top: 10px; font-size: 18px; background: #1b222c; border: 1px solid #2d3746; border-radius: 8px; padding: 8px; }
+#present-root .present-cap { font-size: 24px; font-weight: bold; margin: 8px 0; }
+#present-root .present-ribbon { background: #7f1d1d; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 14px; margin: 8px 0; }
+body.presenting .topbar, body.presenting nav.tabs, body.presenting footer, body.presenting .sim-note { display: none; }

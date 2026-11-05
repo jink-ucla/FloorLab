@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <title>Fixture sketch: small shelving room</title>
+  <rect x="0" y="0" width="640" height="400" fill="#1b222c"/>
+  <rect x="40" y="30" width="560" height="260" fill="none" stroke="#7d8aa0" stroke-width="3"/>
+  <g fill="#2d3746">
+    <rect x="80" y="60" width="60" height="200"/>
+    <rect x="160" y="60" width="60" height="200"/>
+    <rect x="240" y="60" width="60" height="200"/>
+    <rect x="320" y="60" width="60" height="200"/>
+    <rect x="400" y="60" width="60" height="200"/>
+    <rect x="480" y="60" width="60" height="200"/>
+  </g>
+  <rect x="40" y="310" width="120" height="40" fill="#0b0f15"/>
+  <text x="100" y="335" fill="#e8edf4" font-size="16" text-anchor="middle">PACK</text>
+  <rect x="480" y="310" width="120" height="40" fill="#0b0f15"/>
+  <text x="540" y="335" fill="#e8edf4" font-size="16" text-anchor="middle">DOOR</text>
+  <text x="320" y="380" fill="#9aa5b5" font-size="16" text-anchor="middle">Fixture sketch, not to scale</text>
+</svg>

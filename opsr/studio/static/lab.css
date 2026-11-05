@@ -1,0 +1,153 @@
+/* FloorLab screen theme (LAB-UI, v3). Builds on app.css + dc_floor.css. */
+.lab-layout {
+  display: grid; grid-template-columns: 300px minmax(0, 1fr);
+  gap: 12px; align-items: start;
+}
+@media (max-width: 1024px) { .lab-layout { grid-template-columns: 1fr; } }
+.lab-main { min-width: 0; }
+.lab-layout .controls h2 { margin-top: 0; }
+.lab-sect {
+  border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px;
+}
+.lab-sect > h3 { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.lab-sect .side-b { margin-top: 8px; }
+.lab-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lab-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.lab-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.lab-num { font-variant-numeric: tabular-nums; }
+label.lab-field { display: block; font-size: 12px; margin: 6px 0; }
+label.lab-field > span {
+  display: flex; justify-content: space-between; gap: 6px;
+  color: var(--muted); margin-bottom: 2px;
+}
+label.lab-field > span b { color: var(--fg); font-variant-numeric: tabular-nums; }
+label.lab-field input[type="range"] { width: 100%; accent-color: var(--accent); }
+label.lab-field input[type="number"], label.lab-field select,
+.lab-field select, .lab-field input[type="number"] {
+  width: 100%; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--bg2); color: var(--fg);
+  font-size: 13px;
+}
+label.lab-check { display: flex; gap: 6px; align-items: center; font-size: 12px; margin: 6px 0; }
+label.lab-check input { accent-color: var(--accent); }
+.lab-sidehead {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 4px 0 2px;
+}
+.lab-sidehead b { font-size: 13px; }
+.lab-sidehead select {
+  max-width: 190px; padding: 5px 6px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--bg2); color: var(--fg);
+  font-size: 12px;
+}
+#lab-floors .op-root { margin: 0; max-width: none; }
+#lab-floors .op-floors { grid-template-columns: 1fr; }
+@media (min-width: 1500px) {
+  #lab-floors .op-floors { grid-template-columns: 1fr 1fr; }
+}
+/* Live scoreboards under each floor (driven by analysis.timeline).
+   Each board sits directly under its floor's title inside the floor box. */
+.lab-scores { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+@media (min-width: 1500px) { .lab-scores { grid-template-columns: 1fr 1fr; } }
+.lab-score {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 8px 10px;
+}
+.lab-score h3 { margin: 0 0 6px; font-size: 13px; }
+.lab-score h3 .tag-a, .lab-score h3 .tag-b {
+  display: inline-block; border-radius: 6px; padding: 1px 8px; margin-right: 6px;
+  font-size: 12px; color: #06121f;
+}
+.lab-score h3 .tag-a { background: #38bdf8; }
+.lab-score h3 .tag-b { background: #fb923c; }
+.lab-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+@media (max-width: 700px) { .lab-tiles { grid-template-columns: repeat(2, 1fr); } }
+.lab-tile {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 5px 8px 6px; min-width: 0;
+}
+.lab-tile .lab { font-size: 10px; letter-spacing: 0.05em; color: var(--muted);
+  font-weight: bold; white-space: nowrap; }
+.lab-tile .val { font-size: 20px; font-weight: bold; font-variant-numeric: tabular-nums; }
+.lab-tile .val small { font-size: 11px; color: var(--muted); font-weight: normal; }
+.lab-tile.better { border-color: var(--good); }
+.lab-tile.better .val { color: #86efac; }
+.lab-why-sent { font-size: 13px; line-height: 1.65; margin: 6px 0; }
+.lab-why-sent li { margin: 3px 0; }
+.lab-why-head { font-size: 15px; margin: 0; }
+.lab-why-head .verdict-better { color: #86efac; }
+.lab-why-head .verdict-worse { color: #fca5a5; }
+/* A-vs-B comparison bars: A sky, B orange, labelled every row. Labels
+   wrap instead of truncating so long causes stay readable. */
+.lab-bars { margin: 8px 0; }
+.lab-bar-row {
+  display: grid; grid-template-columns: minmax(200px, 280px) 1fr auto; gap: 8px;
+  align-items: center; font-size: 12px; margin: 6px 0;
+}
+.lab-bar-row .nm { color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; }
+.lab-bar-row .nm b { color: var(--fg); }
+.lab-bar-row .nm .nums2 { font-variant-numeric: tabular-nums; }
+.lab-bar-track { position: relative; height: 14px; min-width: 80px; }
+.lab-bar-track i {
+  position: absolute; left: 0; top: 0; height: 6px; border-radius: 3px;
+  min-width: 2px;
+}
+.lab-bar-track i.a { background: #38bdf8; }
+.lab-bar-track i.b { background: #fb923c; top: 8px; }
+.lab-bar-row .nums { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lab-bar-key { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+.lab-bar-key i { display: inline-block; width: 14px; height: 8px; border-radius: 3px; margin-right: 5px; }
+.lab-bar-key .a { background: #38bdf8; }
+.lab-bar-key .b { background: #fb923c; }
+/* Rule cards side by side. */
+.lab-rules { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 900px) { .lab-rules { grid-template-columns: 1fr 1fr; } }
+.lab-rule {
+  background: var(--bg2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; font-size: 12px;
+}
+.lab-rule h4 { margin: 0 0 4px; font-size: 13px; }
+.lab-rule h4 .tag-a, .lab-rule h4 .tag-b {
+  display: inline-block; border-radius: 6px; padding: 1px 8px; margin-right: 6px;
+  font-size: 11px; color: #06121f;
+}
+.lab-rule h4 .tag-a { background: #38bdf8; }
+.lab-rule h4 .tag-b { background: #fb923c; }
+.lab-rule .sum { color: var(--muted); margin: 0 0 6px; }
+.lab-rule ul { margin: 4px 0; padding-left: 18px; line-height: 1.55; }
+.lab-rule .measured { color: var(--muted); margin-top: 6px; }
+/* Suggestions. */
+.lab-sug {
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  margin: 6px 0; background: var(--bg2); font-size: 12px;
+}
+.lab-sug.verified { border-color: var(--good); }
+.lab-sug .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lab-sug h4 { margin: 0; font-size: 13px; }
+.lab-sug .delta-pos { color: #86efac; }
+.lab-sug .delta-neg { color: #fca5a5; }
+.lab-sug .reason { color: var(--muted); margin: 4px 0; }
+.lab-sug .badge.kind { background: var(--bg); border: 1px solid var(--line); color: var(--fg); }
+/* Why-panel split: where B wins vs where it loses, over the full day. */
+.lab-why-split { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 6px 0; }
+@media (min-width: 900px) { .lab-why-split { grid-template-columns: 1fr 1fr; } }
+.lab-why-col { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.lab-why-col h4 { margin: 0 0 4px; font-size: 13px; }
+.lab-why-col ul { margin: 4px 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.lab-why-col-better { border-color: var(--good); }
+.lab-why-col-worse h4 { color: #fca5a5; }
+.lab-why-col-better h4 { color: #86efac; }
+.lab-why-headline { font-size: 14px; margin: 6px 0; }
+/* Neutral spare-capacity note: neither a win nor a loss, so it sits outside
+   the better/worse columns in its own outlined paragraph. */
+.lab-why-capacity {
+  font-size: 13px; line-height: 1.6; margin: 6px 0; padding: 8px 10px;
+  background: var(--bg2); border: 1px dashed var(--line); border-radius: 8px;
+}
+/* One-line note above the suggestions saying what the AI path did. */
+#lab-suggest-note { font-size: 12px; margin: 2px 0 6px; }
+.lab-zone-btns { display: flex; gap: 6px; margin: 6px 0 0; flex-wrap: wrap; }
+.lab-zone-btns button { font-size: 12px; padding: 4px 10px; }
+.lab-zone-note { font-size: 11px; color: var(--muted); margin: 2px 0 0; }
+/* FloorLab guide: reuse .op-guide from floor.css, widen slightly. */
+.lab-guide-extra { max-width: 680px; }

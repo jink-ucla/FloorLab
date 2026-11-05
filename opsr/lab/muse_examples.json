@@ -1,0 +1,74 @@
+{
+  "examples": [
+    {
+      "id": "ex-a-cart",
+      "family": "A",
+      "text": "Sam's room: each cart takes one order at a time.",
+      "patch": {"rules": {"cart": {"method": "one", "params": {}, "from": "owner", "confirmed": false}}},
+      "covers": "cart"
+    },
+    {
+      "id": "ex-b-batch",
+      "family": "B",
+      "text": "Parcel shop: we batch four orders on a cart.",
+      "patch": {"rules": {"cart": {"method": "k", "params": {"k": 4}, "from": "owner", "confirmed": false}}},
+      "covers": "cart"
+    },
+    {
+      "id": "ex-c-walk",
+      "family": "C",
+      "text": "Pallet floor: the list is printed by shelf address.",
+      "patch": {"rules": {"walk": {"method": "as_printed", "params": {"print_order": "address"}, "from": "owner", "confirmed": false}}},
+      "covers": "walk"
+    },
+    {
+      "id": "ex-d-own-order",
+      "family": "D",
+      "text": "Kitting store: nobody follows the list, they pick in their own order.",
+      "patch": {"rules": {"walk": {"method": "s_shape", "params": {}, "from": "default", "confirmed": false}}},
+      "covers": "walk"
+    },
+    {
+      "id": "ex-a-zones",
+      "family": "A",
+      "text": "Small room: anyone picks anywhere.",
+      "patch": {"rules": {"zones": {"method": "free", "params": {}, "from": "owner", "confirmed": false}}},
+      "covers": "zones"
+    },
+    {
+      "id": "ex-d-zones",
+      "family": "D",
+      "text": "Parts store: four zones, one picker each.",
+      "patch": {"rules": {"zones": {"method": "zones", "params": {"k": 4, "split": "aisles"}, "from": "owner", "confirmed": false}}},
+      "covers": "zones"
+    },
+    {
+      "id": "ex-b-release",
+      "family": "B",
+      "text": "Parcel shop: orders start as they arrive.",
+      "patch": {"rules": {"release": {"method": "on_arrival", "params": {}, "from": "owner", "confirmed": false}}},
+      "covers": "release"
+    },
+    {
+      "id": "ex-c-release",
+      "family": "C",
+      "text": "DC: we release work every hour.",
+      "patch": {"rules": {"release": {"method": "waves", "params": {"wave_min": 60}, "from": "owner", "confirmed": false}}},
+      "covers": "release"
+    },
+    {
+      "id": "ex-a-storage",
+      "family": "A",
+      "text": "Sam's room: fast movers sit nearest PACK.",
+      "patch": {"rules": {"storage": {"method": "popularity", "params": {}, "from": "owner", "confirmed": false}}},
+      "covers": "storage"
+    },
+    {
+      "id": "ex-b-storage",
+      "family": "B",
+      "text": "Parcel shop: best sellers in the nearest bins with a thirty seventy split.",
+      "patch": {"rules": {"storage": {"method": "abc", "params": {"split": [30, 70]}, "from": "owner", "confirmed": false}}},
+      "covers": "storage"
+    }
+  ]
+}

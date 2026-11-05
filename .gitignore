@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+results/v4/stories/own-*
+results/v4_uploads/
+results/v4/photo_readings/
+results/**/*.png
+!results/v4/media/sam_sketch.png
+data/muse_cache/
+.env.*
+venv/
+.claude/
+*.lock
