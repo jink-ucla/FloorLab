@@ -134,7 +134,11 @@ pip install pytest playwright
 python -m pytest
 ```
 
-The browser tests use Microsoft Edge through Playwright. A few older tests need result files that aren't in this repository, and those fail.
+The browser tests run through Playwright with Microsoft Edge, or with Playwright's own Chromium (`python -m playwright install chromium`)
+when Edge is missing, and are skipped when neither is installed; the replay page check needs Edge itself. Tests that need Node.js are
+skipped without it. A few older tests need result files that aren't in this repository, and those are skipped too. The tests never call
+Meta, even with a key set: before they start, they clear `MODEL_API_KEY`, `FLOORLAB_MUSE`, `FLOORLAB_PHOTO_READER` and the `META_*`
+settings.
 
 ## Data
 

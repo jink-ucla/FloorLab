@@ -133,6 +133,10 @@ def test_policies_run_with_zones(name):
 
 
 def test_ai_runs_with_zones():
+    # The AI rules are a result of the AI search, which is not in the repository.
+    if not lab_config.AI_BEST_PATH.is_file():
+        pytest.skip("%s missing" % lab_config.AI_BEST_PATH.relative_to(
+            lab_config.ROOT).as_posix())
     source, _label = lab_config.resolve_policy("ai")
     _scenario, out = _run(source, _spec(Z2), trace=False)
     metrics = out["metrics"]

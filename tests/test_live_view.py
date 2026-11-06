@@ -100,7 +100,14 @@ def _deps(rounds=3, **k):
 
 
 # ------------------------------------------------------------------ golden prompts -----------------------------------
-@pytest.mark.parametrize("n", [3, 10])
+def _golden(n):
+    """One case per saved prompt file; results/v4/live1 is not in the repository, so a missing file skips its case."""
+    path = LIVE / ("golden_prompts_%d.json" % n)
+    return pytest.param(n, marks=pytest.mark.skipif(
+        not path.is_file(), reason="%s missing" % path.relative_to(ROOT).as_posix()))
+
+
+@pytest.mark.parametrize("n", [_golden(3), _golden(10)])
 def test_the_prompts_are_the_ones_saved_before_the_change(n):
     gold = json.loads((LIVE / ("golden_prompts_%d.json" % n)).read_text(encoding="utf-8"))
     muse = StubMuse(rounds=[_reply(r) for r in range(1, n + 1)])

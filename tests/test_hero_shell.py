@@ -1,7 +1,7 @@
 """The front door (run UI1): a hero page on the bare URL, a slim top bar, Compare with the floors first.
 
 Static checks read the shipped files; the browser checks (Playwright, skipped when no browser is
-available) open the studio on a free port and use FLOORLAB_MUSE as the environment has it.
+available) open the studio on a free port, with no Meta key (tests/conftest.py clears the model settings).
 """
 import json
 import re

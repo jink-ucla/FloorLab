@@ -4,7 +4,8 @@ Light theme: every speed from x1 to x1800 draws what x300 draws: the same frame 
 pixels. The dark theme keeps its three tiers. The owner stage bar and Compare's player bar each carry one labelled slider
 (a native range over the stops x1 to x1800) that works with the keyboard and the pointer and changes the speed live.
 
-The browser checks (Playwright, Edge; skipped when no browser is available) use the studio on a free port in mock mode.
+The browser checks (Playwright, Edge or Playwright's Chromium; skipped when no browser is available) use the studio on a
+free port, with no Meta key (tests/conftest.py clears the model settings).
 """
 import json
 import re

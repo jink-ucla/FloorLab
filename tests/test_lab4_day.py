@@ -244,12 +244,19 @@ def test_segments_and_ranges(fifo):
 
 # 8. View model ----------------------------------------------------------------------
 
+def _test_days(sc_c, sc_n):
+    """Three fake test days as {"cur": DayScore, "new": DayScore} pairs, the
+    form SPEC §1.9 gives and story_bundle passes. Walking hours per picker vary
+    from day to day, for test_build_views_range_across_days."""
+    return [{"cur": dict(sc_c, walk_h_per_picker=sc_c["walk_h_per_picker"] + d * 0.5),
+             "new": dict(sc_n)}
+            for d in range(3)]
+
+
 def test_build_views(template, fifo):
     from opsr.lab.analysis import measure
     sc_c, sc_n = S.day_score(fifo), S.day_score(template)
-    days = [{"cur": dict(sc_c, walking_km=sc_c["walking_km"] + d * 0.1),
-             "new": dict(sc_n, walking_km=sc_n["walking_km"] - d * 0.1)}
-            for d in range(3)]
+    days = _test_days(sc_c, sc_n)
     t0 = time.time()
     m = V.build_views(fifo, template, days=days)
     assert time.time() - t0 < 5.0
@@ -293,13 +300,31 @@ def test_build_views(template, fifo):
         [n.get("range_text", "") for n in m["numbers"].values()])
     assert "-" not in blob.replace("→", "").replace("·", "")
     assert "count" not in blob
-    assert m["numbers"]["spaghetti.km_cur"]["n_days"] == 6
-    assert m["numbers"]["spaghetti.km_cur"]["lo"] <= \
-        m["numbers"]["spaghetti.km_cur"]["hi"]
+    # the spaghetti numbers are the shown day's end-of-day figures
+    # (views.refresh_end_of_day): one day, so no range
+    km = m["numbers"]["spaghetti.km_cur"]
+    assert km["n_days"] == 1 and km["range_text"] == "one day only"
+    assert km["lo"] == km["hi"] == km["value"]
     import json
     s1 = json.dumps(m, sort_keys=True)
     m2 = V.build_views(fifo, template, days=days)
     assert json.dumps(m2, sort_keys=True) == s1
+
+
+# The story draws this range under "walking ... h per picker" (story_views.js),
+# but in the app it never shows. The mark is strict: once the range works, this
+# test fails, and the mark can go. It checks only that a range shows, not how
+# many days it names, so a fix that also changes the day count still flips it.
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=(
+    "views._range looks a number up in the days by its views key "
+    "(daybars.walk_h_cur), but the days are DayScore pairs, which carry "
+    "walk_h_per_picker instead, so no number shows a range across the test days"))
+def test_build_views_range_across_days(template, fifo):
+    sc_c, sc_n = S.day_score(fifo), S.day_score(template)
+    m = V.build_views(fifo, template, days=_test_days(sc_c, sc_n))
+    walk = m["numbers"]["daybars.walk_h_cur"]
+    assert walk["lo"] < walk["hi"]
+    assert walk["range_text"] != "one day only"
 
 
 # 9. Text -----------------------------------------------------------------------

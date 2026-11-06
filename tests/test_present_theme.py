@@ -5,8 +5,8 @@ its first frame before that switch. Present starts paused, so the first frame is
 Compare or the front page drew a light stage on the dark Present page until Play was pressed. Present's show hook now sets
 the dark theme itself before it draws.
 
-Playwright with Edge (skipped when no browser is available), on the studio started on a free port. Mock mode only: no
-model is called.
+Playwright with Edge or Playwright's Chromium (skipped when no browser is available), on the studio started on a free
+port with no Meta key (tests/conftest.py clears the model settings): no model is called.
 """
 import socket
 import threading

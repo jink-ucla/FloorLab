@@ -4,8 +4,9 @@ The banner is one headline (the change), one plain line (the figures) and the ch
 with a press. The found section is one sentence with the real numbers, the chosen idea as one highlighted card, the
 best-so-far chart and a round-by-round list that stays closed until it is pressed, from 3 rounds to 20.
 
-The string checks run compare.js in node with stubs; the page checks (Playwright, Edge; skipped when no browser is available)
-open Compare on a studio in mock mode with a story the test edits on the way in.
+The string checks run compare.js in node with stubs; the page checks (Playwright, Edge or Playwright's Chromium; skipped
+when no browser is available) open Compare on a studio with no Meta key (tests/conftest.py clears the model settings), with
+a story the test edits on the way in.
 """
 import json
 import re

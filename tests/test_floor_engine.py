@@ -474,3 +474,27 @@ def test_regression_zero_differences():
         cwd=str(ROOT), capture_output=True, text=True, timeout=600)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "zero differences" in out.stdout
+
+
+def test_regression_check_lets_floats_differ_only_in_their_last_digits():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("regress_engine", ROOT / "scripts" / "regress_engine.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    saved = [2.4546036453305, {"n": 3, "ok": True, "rate": 0.5, "err": None}]
+    other_platform = [2.4546036453305016, dict(saved[1])]
+    assert mod.compare(saved, other_platform, "k") == (
+        [], ["k[0]: 2.4546036453305016, saved 2.4546036453305"])
+    assert mod.compare(saved, other_platform, "k", exact=True)[0] == [
+        "difference in k[0]: 2.4546036453305016, expected 2.4546036453305"]
+    for changed in ([saved[0] * (1 + 1e-9), saved[1]], [saved[0], dict(saved[1], n=4)],
+                    [saved[0], dict(saved[1], ok=False)], [saved[0], dict(saved[1], ok=1)],
+                    [saved[0], dict(saved[1], err="boom")], [saved[0], dict(saved[1], more=1)],
+                    [saved[0], dict(saved[1], n=3 + 1e-13)]):
+        assert mod.compare(saved, changed, "k")[0], changed
+        assert mod.compare(changed, saved, "k")[0], changed
+    # an int matches the same number as a float, as == did, but not with exact=True
+    as_float = [saved[0], dict(saved[1], n=3.0)]
+    assert mod.compare(saved, as_float, "k") == ([], [])
+    assert mod.compare(saved, as_float, "k", exact=True)[0] == [
+        "difference in k[1].n: 3.0, expected 3"]

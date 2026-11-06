@@ -10,7 +10,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "opsr" / "replay" / "assets"
 
-BANNED = ["title=", ".title", "tooltip", "legend", "mouseover",
+# "legend" is not banned: each stage has a legend in plain words under it
+# (story_floor.js buildLegend), shown in the page, not a hover device.
+BANNED = ["title=", ".title", "tooltip", "mouseover",
           "mousemove", "pointermove", "blink", "http", "import", "require"]
 
 

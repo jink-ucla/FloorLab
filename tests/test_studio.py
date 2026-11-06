@@ -79,17 +79,31 @@ def test_meta(base):
     assert len(meta["stations"]) == 4
 
 
+def _need(pattern):
+    """Skip where a result file is missing: the search runs' results/ are not in the repository."""
+    if not any(ROOT_RESULTS.glob(pattern)):
+        pytest.skip("results/%s missing" % pattern)
+
+
 def test_policies(base):
     status, body = _get(base, "/api/policies")
     assert status == 200
     ids = [p["id"] for p in json.loads(body)["policies"]]
     assert "fifo" in ids and "edf" in ids and "template" in ids
+
+
+def test_policies_list_the_evolved_programs(base):
+    _need("main/*/seed*/best_program.py")
+    status, body = _get(base, "/api/policies")
+    ids = [p["id"] for p in json.loads(body)["policies"]]
     assert any(i.startswith("main/") for i in ids)
 
 
 def test_runs_and_run(base):
     status, body = _get(base, "/api/runs")
     assert status == 200
+    _need("main/manifest.json")
+    _need("main/llm_iterative/seed0/candidates.jsonl")
     runs = {r["run"]: r for r in json.loads(body)["runs"]}
     assert "main" in runs and "llm_iterative" in runs["main"]["methods"]
     status, body = _get(base, "/api/run/main/llm_iterative/seed0")
@@ -104,8 +118,10 @@ def test_runs_and_run(base):
 
 
 def test_results_endpoints(base):
+    _need("main/summary.json")
     status, body = _get(base, "/api/results/main")
     assert status == 200 and "methods" in json.loads(body)
+    _need("main/plots/cost_vs_heldout.png")
     status, body = _get(base, "/results/main/plots/cost_vs_heldout.png")
     assert status == 200 and body[:4] == b"\x89PNG"
     assert _get(base, "/api/results/main")[0] == 200
@@ -235,9 +251,15 @@ def test_dc_meta(base):
     assert meta["defaults"]["policies"] == ["wave_dc", "template_dc"]
     ids = [p["id"] for p in meta["policies"]]
     assert "fifo_dc" in ids and "wave_dc" in ids and "template_dc" in ids
-    assert any(i.startswith("dc:evolved/") for i in ids)
     status, body = _get(base, "/api/dc/policies")
     assert status == 200 and "policies" in json.loads(body)
+
+
+def test_dc_meta_lists_the_evolved_programs(base):
+    _need("dc_main/*/seed*/best_program.py")
+    status, body = _get(base, "/api/dc/meta")
+    ids = [p["id"] for p in json.loads(body)["policies"]]
+    assert any(i.startswith("dc:evolved/") for i in ids)
 
 
 def test_dc_simulate_validation(base):

@@ -385,8 +385,16 @@ def test_lab_static_lab_js_css(lab_base):
 
 # -- rule cards -----------------------------------------------------------------
 
-@pytest.mark.parametrize("policy", ["fifo", "wave", "template", "ai",
-                                    "ai_gen:0"])
+def _needs(path):
+    """Skip where an AI search result is missing: results/ is not in the repository."""
+    rel = path.relative_to(lab_config.ROOT).as_posix()
+    return pytest.mark.skipif(not path.is_file(), reason="%s missing" % rel)
+
+
+@pytest.mark.parametrize("policy", [
+    "fifo", "wave", "template",
+    pytest.param("ai", marks=_needs(lab_config.AI_BEST_PATH)),
+    pytest.param("ai_gen:0", marks=_needs(lab_config.AI_CANDIDATES_PATH))])
 def test_rule_cards(policy):
     card = lab_rules.rule_card(policy)
     assert card["title"] and card["summary"]
@@ -395,7 +403,7 @@ def test_rule_cards(policy):
     assert card["measured"] is None
 
 
-def test_rule_card_measured_and_gen0():
+def test_rule_card_measured():
     from opsr.dc.programs import TEMPLATE_DC
 
     payload, _scenario = _small_payload(TEMPLATE_DC, demand_mult=0.075,
@@ -406,6 +414,10 @@ def test_rule_card_measured_and_gen0():
     assert abs(sum(measured["route_share"].values()) - 1.0) < 1e-9
     assert measured["metres_per_line"] > 0
     assert measured["express_mean_ship"] is not None
+
+
+@_needs(lab_config.AI_CANDIDATES_PATH)
+def test_rule_card_gen0():
     gen0 = lab_rules.rule_card("ai_gen:0")
     assert "0" in gen0["title"]
     assert 3 <= len(gen0["bullets"]) <= 5
@@ -565,7 +577,12 @@ def test_lab_presets(lab_base):
     assert data["defaults"]["policy"] == "template"
     assert data["bounds"]["layout"]["n_aisles"] == [4, 40]
     ids = [p["id"] for p in data["policies"]]
-    for want in ("fifo", "wave", "template", "ai", "ai_gen:0"):
+    # "ai" is always listed (config.policy_labels); the ai_gen:<k> ids come
+    # from the AI search's candidates.jsonl, which is not in the repository.
+    wanted = ["fifo", "wave", "template", "ai"]
+    if lab_config.AI_CANDIDATES_PATH.is_file():
+        wanted.append("ai_gen:0")
+    for want in wanted:
         assert want in ids, want
 
 
