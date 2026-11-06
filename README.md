@@ -79,8 +79,15 @@ python -m opsr.studio --port 8800
 Then open http://127.0.0.1:8800/, press **Your warehouse**, and set up your floor.
 
 With a key set, every model call goes to Meta's Muse (`muse-spark-1.3`, `https://api.meta.ai/v1/chat/completions`): reading a photo of a
-floor, reading a goal in your own words, and proposing ideas. The key is only read from the environment, and is never stored or logged. Each
-Ask has a call limit and a spending limit, set at the top of `opsr/lab/muse.py`.
+floor, reading a floor described in your own words, matching the columns of an order file, reading a goal in your own words, and proposing
+ideas. The older Lab screen, hidden from the menu and kept for developers at `#lab`, also asks Muse when you press **Suggest fixes**. The
+key is only read from the environment, and is never stored or logged.
+
+The call limit and the spending limit cover the whole running studio, not one Ask: 20 calls and $0.50 in all, shared by every screen and
+every Ask, until the studio restarts. The owner screens share one session, which also stops at 16 calls. Replies from the cache
+(`data/muse_cache`) and in test mode (`FLOORLAB_MUSE=mock`) cost nothing and are not counted. Test mode covers the owner screens only:
+with a key set, the older Lab screen's **Suggest fixes** still asks Muse. The limits are set at the top of `opsr/lab/muse.py`; the older
+Lab screen keeps its own copy of the call and spending limits in `opsr/lab/suggest.py`.
 
 | Without a key | What happens |
 |---|---|
